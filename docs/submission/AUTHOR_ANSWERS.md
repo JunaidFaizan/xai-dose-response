@@ -15,4 +15,26 @@ author wrote in the chat goes into this file.
 | 7 | `AUTHOR: full name, affiliation, e-mail` (suggested reviewers, optional) | skipped | Author: "we can skip all optional things". No reviewers suggested. |
 | 8 | Biography (at most 100 words) and passport-style photo | skipped | Author: skip optional items. The guide's Vitae paragraph is phrased as a request ("Please submit ..."), not a stated requirement of the submission system; it can be supplied later if the journal asks (at revision or proof stage). Template kept in docs/submission/author_biography_TEMPLATE.docx, unused. |
 
+## Authorship change (author decision, 2026-11-26)
+
+The author decided, at his guide's request, to submit with three authors in this order:
+
+1. Dr Raafiya Gulmeher (spelling as the author wrote it; the staff profile shows "Gulmaher", to be confirmed)
+2. Md Junaid Faizan Shaikh
+3. Dr Asma Parveen
+
+This replaces the sole-author decision and row 6 (the guide moves from the acknowledgements to the author list).
+Advice given before the decision: Elsevier requires every author to meet all three authorship criteria and to
+approve the final version; the first position usually signals who did the work in machine-learning venues; the
+author should stay corresponding author; the CRediT roles must state only what each person actually did; get each
+co-author's written approval of the final paper. Still needed: corresponding author, exact names, titles,
+departments, e-mails and ORCIDs of the co-authors, their CRediT roles, and their written approval.
+
+Author's follow-up (2026-11-26): the co-authors only require the order. Md Junaid Faizan Shaikh is the
+corresponding author, with his ORCID 0009-0002-6565-1835 and the Zenodo records attached. Use the names exactly as
+written in the guide's message: "Dr Raafiya Gulmeher" and "Dr Asma Parveen". The co-authors give names only: no
+e-mail or ORCID. Kaggle may be mentioned (acknowledgement of the free GPU sessions). Open, to ask the author: Dr Asma
+Parveen's department, each co-author's CRediT role (only what they actually did), and both co-authors' written
+approval of the final version.
+
 Other optional items, all off: SSRN preprint posting, Data in Brief / MethodsX co-submission, LaTeX version, graphical abstract.
