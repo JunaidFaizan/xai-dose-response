@@ -2297,18 +2297,16 @@ class use_doc:
 # Every [[...]] marker that the submission build may still contain. They are listed, with what replaces
 # them, in docs/submission/DEFERRED.md; `--final` fails while any marker remains in the paper or in
 # docs/submission/*.md. A marker that is not declared here fails every submission build.
-DECLARED_MARKERS: set[str] = set()  # filled below: the third author's open items (author decision, 2026-11-26)
-PARVEEN_AFFILIATION = "[[AUTHOR: Dr Asma Parveen's department and affiliation]]"
-PARVEEN_CREDIT = "[[AUTHOR: Dr Asma Parveen's CRediT role]]"
-DECLARED_MARKERS |= {PARVEEN_AFFILIATION, PARVEEN_CREDIT}
+DECLARED_MARKERS: set[str] = set()
+# the third author's CRediT role (author decision, 2026-11-26: all three authors in affiliation a)
+PARVEEN_CREDIT = "Supervision"
 
 # Submission title page and supplement: authors in the decided order (AUTHOR_ANSWERS.md, "Authorship change"),
 # given and family name, affiliation letters; the corresponding author is marked with an asterisk
-AUTHORS = [("Raafiya Gulmeher", "a"), ("Md Junaid Faizan Shaikh", "a,*"), ("Asma Parveen", "b")]
+AUTHORS = [("Raafiya Gulmeher", "a"), ("Md Junaid Faizan Shaikh", "a,*"), ("Asma Parveen", "a")]
 AFFILIATIONS = [("a", "Department of Computer Science and Engineering, Khaja Bandanawaz University, Administrative "
                       "Building, Khaja Bandanawaz University Campus, Rauza-i Buzurg, Kalaburagi, Karnataka 585104, "
-                      "India"),
-                ("b", PARVEEN_AFFILIATION)]
+                      "India")]
 CREDIT_STATEMENT = ("**Raafiya Gulmeher:** Supervision. **Md Junaid Faizan Shaikh:** Conceptualization, Methodology, "
                     "Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing "
                     "\u2013 original draft, Writing \u2013 review & editing, Project administration. **Asma "

@@ -37,4 +37,9 @@ e-mail or ORCID. Kaggle may be mentioned (acknowledgement of the free GPU sessio
 Parveen's department, each co-author's CRediT role (only what they actually did), and both co-authors' written
 approval of the final version.
 
+Author's answer (2026-11-26): all three authors are in the Department of Computer Science and Engineering,
+Khaja Bandanawaz University (affiliation a for everyone; affiliation b removed). Dr Asma Parveen's CRediT role is
+Supervision. Still open: both co-authors' written approval of the final version (D41) and the spelling
+"Gulmeher" (D40).
+
 Other optional items, all off: SSRN preprint posting, Data in Brief / MethodsX co-submission, LaTeX version, graphical abstract.

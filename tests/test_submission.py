@@ -63,11 +63,10 @@ class SubmissionBuild(unittest.TestCase):
         deferred = (SUBMISSION_DOCS / "DEFERRED.md").read_text(encoding="utf8")
         for marker in declared:
             self.assertIn(marker, deferred, marker)
-        # T5.1 replaced every SD3/SD4 marker and the Zenodo release DOI replaced the last one; the three-author
-        # change (2026-11-26) adds the two open items of the third author
-        third = {"[[AUTHOR: Dr Asma Parveen's department and affiliation]]", "[[AUTHOR: Dr Asma Parveen's CRediT role]]"}
-        self.assertEqual(found, third)
-        self.assertEqual(declared, third)
+        # T5.1 replaced every SD3/SD4 marker and the Zenodo release DOI replaced the last one; the two open items
+        # of the third author (three-author change, 2026-11-26) were answered the same day
+        self.assertEqual(found, set())
+        self.assertEqual(declared, set())
 
     def test_final_fails_while_markers_remain_and_writes_nothing(self):
         before = (sha(PAPER / "paper_submission.docx"), sha(PAPER / "supplementary_submission.docx"))
@@ -146,14 +145,16 @@ class SubmissionBuild(unittest.TestCase):
         self.assertEqual(self.main.count("junaid.faizan.codes@gmail.com"), 1)
         self.assertIn("junaid.faizan.codes@gmail.com", head)
         # three authors in the decided order, the corresponding author marked (author decision, 2026-11-26)
-        self.assertIn("Raafiya Gulmehera, Md Junaid Faizan Shaikha,*, Asma Parveenb", head)
+        self.assertIn("Raafiya Gulmehera, Md Junaid Faizan Shaikha,*, Asma Parveena", head)
         self.assertIn("* Corresponding author. E-mail: junaid.faizan.codes@gmail.com", head)
         self.assertNotIn("Sole author", self.main)
         self.assertIn("Raafiya Gulmeher: Supervision. Md Junaid Faizan Shaikh: Conceptualization, Methodology, "
                       "Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing "
                       "\u2013 original draft, Writing \u2013 review & editing, Project administration. Asma Parveen: "
-                      "[[AUTHOR: Dr Asma Parveen's CRediT role]].", self.main)
-        self.assertEqual(self.main.count("Supervision"), 1)
+                      "Supervision.", self.main)
+        self.assertEqual(self.main.count("Supervision"), 2)
+        # one affiliation for all three authors (author decision, 2026-11-26)
+        self.assertEqual(head.count("Department of Computer Science and Engineering"), 1)
         # the AI declaration, then the acknowledgements directly before the references
         positions = [self.main.rfind("\n" + h + "\n") for h in ("Declaration of generative AI and "
                      "AI-assisted technologies in the manuscript preparation process", "Acknowledgements")]
