@@ -94,6 +94,7 @@ Status: `todo`, `blocked (reason)`, `done (commit or date)`.
 | D40 | Spelling of the first author's family name: "Gulmeher" (as the author wrote it from her message, used in the paper) or "Gulmaher" (as on the university staff page) | The two sources differ; the paper keeps "Gulmeher" as decided | title page, CRediT, supplement, cover letter, `declarations.md`, `UPLOAD_CHECKLIST.md` | Author (check with the co-author) | none | done (2026-11-26, confirmed by ORCID record 0000-0001-7445-1849) |
 | D41 | Written approval of the final manuscript and of its submission by both co-authors (Raafiya Gulmeher and Asma Parveen); the cover letter states that all authors approved it | Elsevier: every author approves the final version | before submission | Author | D38, D39 | todo |
 | D42 | Each author's competing-interest declaration in Elsevier's declarations tool (the paper states that the authors have none) | Elsevier asks every author to declare | submission form | Author and both co-authors | D34 | todo |
+| D43 | Dr Asma Parveen's e-mail and ORCID (earlier: name only) | Given by the author 2026-12-01: e-mail parveen1@kbn.university, ORCID 0000-0002-7209-7409 (checked on the public ORCID API), Scopus Author ID 57192084075 | title page (ORCID only), `declarations.md`, `UPLOAD_CHECKLIST.md`, `AUTHOR_ANSWERS.md` | Author | none | done (2026-12-01; the manuscript `paper_submission.docx` must be re-uploaded) |
 
 ## 3. Choices made in M7 and in the guide-conformance step (2026-11-25)
 

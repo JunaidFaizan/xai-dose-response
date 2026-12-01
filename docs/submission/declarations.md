@@ -13,7 +13,7 @@ double square brackets starting with `AUTHOR:` are for the author.
 (a) Department of Computer Science and Engineering, Khaja Bandanawaz University, Administrative Building, Khaja
 Bandanawaz University Campus, Rauza-i Buzurg, Kalaburagi, Karnataka 585104, India.
 Corresponding author: Md Junaid Faizan Shaikh. E-mail: junaid.faizan.codes@gmail.com. ORCID 0009-0002-6565-1835.
-For the submission system: Dr Raafiya Gulmeher, e-mail raafiya@kbn.university, ORCID 0000-0001-7445-1849 (Scopus Author ID 58876280800, linked through the ORCID; no field is needed). Her ORCID is printed on the title page; her e-mail and Scopus ID are not. Dr Asma Parveen: name only (the system may ask for an e-mail; ask her, or leave it blank if optional).
+For the submission system: Dr Raafiya Gulmeher, e-mail raafiya@kbn.university, ORCID 0000-0001-7445-1849 (Scopus Author ID 58876280800, linked through the ORCID; no field is needed). Her ORCID is printed on the title page; her e-mail and Scopus ID are not. Dr Asma Parveen: e-mail parveen1@kbn.university, ORCID 0000-0002-7209-7409 (Scopus Author ID 57192084075 links to her profile; no field is needed). Her ORCID is printed on the title page; her e-mail and Scopus ID are not.
 
 **CRediT authorship contribution statement.** Dr Raafiya Gulmeher: Supervision. Md Junaid Faizan Shaikh:
 Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization,

@@ -2328,6 +2328,8 @@ def author_block(corresponding=True):
         para("* Corresponding author. E-mail: junaid.faizan.codes@gmail.com  \u00b7  ORCID: 0009-0002-6565-1835",
              align=WD_ALIGN_PARAGRAPH.CENTER, size=10)
         para("ORCID of the first author, Dr\u00a0Raafiya Gulmeher: 0000-0001-7445-1849",
+             align=WD_ALIGN_PARAGRAPH.CENTER, size=10, after=0)
+        para("ORCID of the third author, Dr\u00a0Asma Parveen: 0000-0002-7209-7409",
              align=WD_ALIGN_PARAGRAPH.CENTER, size=10)
 
 

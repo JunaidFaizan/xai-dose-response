@@ -149,6 +149,11 @@ class SubmissionBuild(unittest.TestCase):
         # the first author's ORCID is on the title page only; neither her e-mail nor her Scopus ID is printed
         self.assertIn("Dr\u00a0Raafiya Gulmeher: 0000-0001-7445-1849", head)
         self.assertEqual(self.main.count("0000-0001-7445-1849"), 1)
+        # the third author's ORCID is on the title page only; neither her e-mail nor her Scopus ID is printed
+        self.assertIn("Dr\u00a0Asma Parveen: 0000-0002-7209-7409", head)
+        self.assertEqual(self.main.count("0000-0002-7209-7409"), 1)
+        self.assertNotIn("parveen1@kbn", self.main)
+        self.assertNotIn("57192084075", self.main)
         self.assertNotIn("kbn.university", self.main)
         self.assertNotIn("58876280800", self.main)
         self.assertIn("Dr\u00a0Raafiya Gulmeher: Supervision. Md Junaid Faizan Shaikh: Conceptualization, Methodology, "
