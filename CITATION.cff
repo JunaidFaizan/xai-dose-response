@@ -20,6 +20,18 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.24551100"
     description: "Zenodo concept DOI of the release (all versions)"
+preferred-citation:
+  type: unpublished
+  title: "A Dose-Response Evaluation of Explanation Metrics under Controlled Shortcut Reliance in CNN Image Classifiers"
+  authors:
+    - family-names: "Gulmeher"
+      given-names: "Raafiya"
+    - family-names: "Shaikh"
+      given-names: "Md Junaid Faizan"
+      orcid: "https://orcid.org/0009-0002-6565-1835"
+      affiliation: "Khaja Bandanawaz University"
+    - family-names: "Parveen"
+      given-names: "Asma"
 keywords:
   - Explainable AI
   - Faithfulness metrics

@@ -63,9 +63,11 @@ class SubmissionBuild(unittest.TestCase):
         deferred = (SUBMISSION_DOCS / "DEFERRED.md").read_text(encoding="utf8")
         for marker in declared:
             self.assertIn(marker, deferred, marker)
-        # T5.1 replaced every SD3/SD4 marker and the Zenodo release DOI replaced the last one: none remains
-        self.assertEqual(found, set())
-        self.assertEqual(declared, set())
+        # T5.1 replaced every SD3/SD4 marker and the Zenodo release DOI replaced the last one; the three-author
+        # change (2026-11-26) adds the two open items of the third author
+        third = {"[[AUTHOR: Dr Asma Parveen's department and affiliation]]", "[[AUTHOR: Dr Asma Parveen's CRediT role]]"}
+        self.assertEqual(found, third)
+        self.assertEqual(declared, third)
 
     def test_final_fails_while_markers_remain_and_writes_nothing(self):
         before = (sha(PAPER / "paper_submission.docx"), sha(PAPER / "supplementary_submission.docx"))
@@ -143,15 +145,22 @@ class SubmissionBuild(unittest.TestCase):
         self.assertIn("Rauza-i Buzurg, Kalaburagi, Karnataka 585104, India", head)
         self.assertEqual(self.main.count("junaid.faizan.codes@gmail.com"), 1)
         self.assertIn("junaid.faizan.codes@gmail.com", head)
-        self.assertNotIn("Supervision", self.main)
-        self.assertIn("Sole author.", self.main)
+        # three authors in the decided order, the corresponding author marked (author decision, 2026-11-26)
+        self.assertIn("Raafiya Gulmehera, Md Junaid Faizan Shaikha,*, Asma Parveenb", head)
+        self.assertIn("* Corresponding author. E-mail: junaid.faizan.codes@gmail.com", head)
+        self.assertNotIn("Sole author", self.main)
+        self.assertIn("Raafiya Gulmeher: Supervision. Md Junaid Faizan Shaikh: Conceptualization, Methodology, "
+                      "Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing "
+                      "\u2013 original draft, Writing \u2013 review & editing, Project administration. Asma Parveen: "
+                      "[[AUTHOR: Dr Asma Parveen's CRediT role]].", self.main)
+        self.assertEqual(self.main.count("Supervision"), 1)
         # the AI declaration, then the acknowledgements directly before the references
         positions = [self.main.rfind("\n" + h + "\n") for h in ("Declaration of generative AI and "
                      "AI-assisted technologies in the manuscript preparation process", "Acknowledgements")]
         self.assertTrue(0 < positions[0] < positions[1] < self.main.rfind("\nReferences\n"), positions)
-        self.assertIn("The author thanks Dr. Raafiya Gulmaher, Assistant Professor, Department of Computer Science "
-                      "and Engineering, Khaja Bandanawaz University, for serving as the guide of the author's M.Tech "
-                      "project.", self.main)
+        self.assertIn("The authors thank Kaggle for the free GPU notebook sessions used to train and score the larger "
+                      "models.", self.main)
+        self.assertNotIn("Gulmaher", self.main)
 
     def test_figure_files(self):
         from PIL import Image

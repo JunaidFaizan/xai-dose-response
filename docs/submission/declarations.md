@@ -8,15 +8,20 @@ availability. None is on the title page. The journal also asks for the competing
 from its declarations tool (`declaration_of_competing_interests.docx` is only a draft). Fields in
 double square brackets starting with `AUTHOR:` are for the author.
 
-**Author.** Md Junaid Faizan Shaikh, Department of Computer Science and Engineering, Khaja Bandanawaz University,
-Administrative Building, Khaja Bandanawaz University Campus, Rauza-i Buzurg, Kalaburagi, Karnataka 585104, India. ORCID
-0009-0002-6565-1835. E-mail: junaid.faizan.codes@gmail.com. Sole author and corresponding author.
+**Authors** (in this order; author decision of 2026-11-26, AUTHOR_ANSWERS.md, "Authorship change").
+1. Raafiya Gulmeher (a). 2. Md Junaid Faizan Shaikh (a, corresponding author). 3. Asma Parveen (b).
+(a) Department of Computer Science and Engineering, Khaja Bandanawaz University, Administrative Building, Khaja
+Bandanawaz University Campus, Rauza-i Buzurg, Kalaburagi, Karnataka 585104, India.
+(b) [[AUTHOR: Dr Asma Parveen's department and affiliation]]
+Corresponding author: Md Junaid Faizan Shaikh. E-mail: junaid.faizan.codes@gmail.com. ORCID 0009-0002-6565-1835.
+The co-authors are listed by name only (no e-mail, no ORCID).
 
-**CRediT authorship contribution statement.** Md Junaid Faizan Shaikh: Conceptualization,
-Methodology, Software, Investigation, Formal analysis, Data curation, Visualization, Writing – original
-draft, Writing – review & editing. Sole author. The guide is acknowledged, not a co-author (author's decision, AUTHOR_ANSWERS.md); there is no Supervision role.
+**CRediT authorship contribution statement.** Raafiya Gulmeher: Supervision. Md Junaid Faizan Shaikh:
+Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization,
+Writing – original draft, Writing – review & editing, Project administration. Asma Parveen:
+[[AUTHOR: Dr Asma Parveen's CRediT role]].
 
-**Declaration of competing interest.** The author declares that he has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+**Declaration of competing interest.** The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
 **Funding.** This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 
@@ -33,10 +38,10 @@ they are available from their owners.
 includes the training, scoring and analysis scripts and `paper/build_paper.py`, which generates every
 number of the manuscript from the result files.
 
-**Acknowledgements.** The author thanks Dr. Raafiya Gulmaher, Assistant Professor, Department of Computer Science and Engineering, Khaja Bandanawaz University, for serving as the guide of the author's M.Tech project.
+**Acknowledgements.** The authors thank Kaggle for the free GPU notebook sessions used to train and score the larger models.
 
 **Declaration of generative AI and AI-assisted technologies in the manuscript preparation process.**
-During the preparation of this work the author used the Kiro AI coding assistant, with Anthropic's Claude models and other large language models available in Kiro, to help write and run the analysis code, to help draft and edit the manuscript text, tables and supplementary material, and to help search for and check literature. After using these tools, the author reviewed and edited the content as needed, checked the reported numbers against the result files and every reference against its source, and takes full responsibility for the content of the published article.
+During the preparation of this work the authors used the Kiro AI coding assistant, with Anthropic's Claude models and other large language models available in Kiro, to help write and run the analysis code, to help draft and edit the manuscript text, tables and supplementary material, and to help search for and check literature. After using these tools, the authors reviewed and edited the content as needed, checked the reported numbers against the result files and every reference against its source, and take full responsibility for the content of the published article.
 
 Elsevier's policy (read on 2026-11-23): authors disclose AI use in manuscript preparation in a
 separate declaration, placed before the references, that names the tool, its purpose and the extent of

@@ -35,8 +35,9 @@ Target: Neurocomputing (Elsevier, Q1), about 8/10 readiness with SD1–SD4 done
 6. **Official title exactly** as above in every document (`.kiro/steering/project-rules.md`).
 7. **No invented citations or numbers.** Every new reference is verified online with its
    URL recorded in the task report. Every number in the paper comes from a CSV.
-8. **Sole author:** Md Junaid Faizan Shaikh, Khaja Bandanawaz University,
-   ORCID 0009-0002-6565-1835.
+8. **Authors** (author decision, 2026-11-26; replaces "sole author"), in this order: Raafiya Gulmeher,
+   Md Junaid Faizan Shaikh, Asma Parveen. Corresponding author: Md Junaid Faizan Shaikh, Khaja Bandanawaz
+   University, ORCID 0009-0002-6565-1835. The Zenodo data and pre-registration records stay his alone.
 9. **Never commit** `data/`, `checkpoint/dose/*.pt`, zips or `.agents/`. Commit specific
    files by name. Push to `origin main` only after an independent review approves.
 10. **Time-box.** Each task has a budget (Section 3). If a task needs more than 1.5× its

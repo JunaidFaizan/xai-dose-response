@@ -2297,7 +2297,37 @@ class use_doc:
 # Every [[...]] marker that the submission build may still contain. They are listed, with what replaces
 # them, in docs/submission/DEFERRED.md; `--final` fails while any marker remains in the paper or in
 # docs/submission/*.md. A marker that is not declared here fails every submission build.
-DECLARED_MARKERS: set[str] = set()  # the Zenodo release DOI (10.5281/zenodo.24551101) replaced the last one
+DECLARED_MARKERS: set[str] = set()  # filled below: the third author's open items (author decision, 2026-11-26)
+PARVEEN_AFFILIATION = "[[AUTHOR: Dr Asma Parveen's department and affiliation]]"
+PARVEEN_CREDIT = "[[AUTHOR: Dr Asma Parveen's CRediT role]]"
+DECLARED_MARKERS |= {PARVEEN_AFFILIATION, PARVEEN_CREDIT}
+
+# Submission title page and supplement: authors in the decided order (AUTHOR_ANSWERS.md, "Authorship change"),
+# given and family name, affiliation letters; the corresponding author is marked with an asterisk
+AUTHORS = [("Raafiya Gulmeher", "a"), ("Md Junaid Faizan Shaikh", "a,*"), ("Asma Parveen", "b")]
+AFFILIATIONS = [("a", "Department of Computer Science and Engineering, Khaja Bandanawaz University, Administrative "
+                      "Building, Khaja Bandanawaz University Campus, Rauza-i Buzurg, Kalaburagi, Karnataka 585104, "
+                      "India"),
+                ("b", PARVEEN_AFFILIATION)]
+CREDIT_STATEMENT = ("**Raafiya Gulmeher:** Supervision. **Md Junaid Faizan Shaikh:** Conceptualization, Methodology, "
+                    "Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing "
+                    "\u2013 original draft, Writing \u2013 review & editing, Project administration. **Asma "
+                    "Parveen:** " + PARVEEN_CREDIT + ".")
+
+
+def author_block(corresponding=True):
+    a = para("", align=WD_ALIGN_PARAGRAPH.CENTER, after=0)
+    for i, (name, marks) in enumerate(AUTHORS):
+        a.add_run(("" if i == 0 else ", ") + name).bold = True
+        a.add_run(marks if corresponding else marks.replace(",*", "")).font.superscript = True
+    for i, (letter, text) in enumerate(AFFILIATIONS):
+        last = i == len(AFFILIATIONS) - 1 and not corresponding
+        b = para("", align=WD_ALIGN_PARAGRAPH.CENTER, size=10, after=None if last else 0)
+        b.add_run(letter).font.superscript = True
+        b.add_run(" " + text).font.size = Pt(10)
+    if corresponding:
+        para("* Corresponding author. E-mail: junaid.faizan.codes@gmail.com  \u00b7  ORCID: 0009-0002-6565-1835",
+             align=WD_ALIGN_PARAGRAPH.CENTER, size=10)
 
 
 def declarations():
@@ -2306,11 +2336,9 @@ def declarations():
         # funding, data availability, the AI declaration, and the acknowledgements last, because the guide places
         # the acknowledgements directly before the references and the AI declaration before the references
         heading("CRediT authorship contribution statement")
-        para("**Md Junaid Faizan Shaikh:** Conceptualization, Methodology, Software, Investigation, Formal "
-             "analysis, Data curation, Visualization, Writing \u2013 original draft, Writing \u2013 review & "
-             "editing. Sole author.")
+        para(CREDIT_STATEMENT)
         heading("Declaration of competing interest")
-        para("The author declares that he has no known competing financial interests or personal relationships "
+        para("The authors declare that they have no known competing financial interests or personal relationships "
              "that could have appeared to influence the work reported in this paper.")
         heading("Funding")
         para("This research did not receive any specific grant from funding agencies in the public, commercial, "
@@ -2327,15 +2355,14 @@ def declarations():
              "Supplementary Material is generated from the per-model result files in the Zenodo release "
              "(10.5281/zenodo.24551101) by the script paper/build_paper.py of the same release.")
         heading("Declaration of generative AI and AI-assisted technologies in the manuscript preparation process")
-        para("During the preparation of this work the author used the Kiro AI coding assistant, with Anthropic's "
+        para("During the preparation of this work the authors used the Kiro AI coding assistant, with Anthropic's "
              "Claude models and other large language models available in Kiro, to help write and run the analysis "
              "code, to help draft and edit the manuscript text, tables and supplementary material, and to help "
-             "search for and check literature. After using these tools, the author reviewed and edited the content "
-             "as needed, checked the reported numbers against the result files and every reference against its "
-             "source, and takes full responsibility for the content of the published article.")
+             "search for and check literature. After using these tools, the authors reviewed and edited the "
+             "content as needed, checked the reported numbers against the result files and every reference against "
+             "its source, and take full responsibility for the content of the published article.")
         heading("Acknowledgements")
-        para("The author thanks Dr. Raafiya Gulmaher, Assistant Professor, Department of Computer Science and "
-             "Engineering, Khaja Bandanawaz University, for serving as the guide of the author's M.Tech project.")
+        para("The authors thank Kaggle for the free GPU notebook sessions used to train and score the larger models.")
         return
     heading("CRediT authorship contribution statement")
     para("**Md Junaid Faizan Shaikh:** Conceptualization, Methodology, Software, Investigation, Formal analysis, "
@@ -2532,9 +2559,7 @@ def build():
             t.alignment = WD_ALIGN_PARAGRAPH.CENTER
             run = t.add_run("Supplementary material for: " + TITLE)
             run.bold, run.font.size = True, Pt(14)
-            para("Md Junaid Faizan Shaikh", bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, after=0)
-            para("Department of Computer Science and Engineering, Khaja Bandanawaz University, Kalaburagi, Karnataka, "
-                 "India", align=WD_ALIGN_PARAGRAPH.CENTER, size=10)
+            author_block(corresponding=False)
             para("This document holds material that supports the main text: the full table of the pre-registered "
                  "Pet predictions P1\u2013P4 (Table S1; abridged in the main text), the responsiveness of the metrics "
                  "against the size-matched object map (Table S2), the paired metric-versus-metric differences "
@@ -2816,16 +2841,7 @@ def build():
     if SUBMISSION:
         # Elsevier title page: given and family name, affiliation with its full postal address and country (letter
         # in superscript), corresponding author with e-mail
-        a = para("Md Junaid Faizan Shaikh", bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, after=0)
-        for mark in ("a", ",*"):
-            a.add_run(mark).font.superscript = True
-        b = para("", align=WD_ALIGN_PARAGRAPH.CENTER, size=10, after=0)
-        b.add_run("a").font.superscript = True
-        b.add_run(" Department of Computer Science and Engineering, Khaja Bandanawaz University, Administrative "
-                  "Building, Khaja Bandanawaz University Campus, Rauza-i Buzurg, Kalaburagi, Karnataka 585104, "
-                  "India").font.size = Pt(10)
-        para("* Corresponding author. E-mail: junaid.faizan.codes@gmail.com  \u00b7  ORCID: 0009-0002-6565-1835",
-             align=WD_ALIGN_PARAGRAPH.CENTER, size=10)
+        author_block()
     else:
         para("Md Junaid Faizan Shaikh", bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, after=0)
         para("Department of Computer Science and Engineering, Khaja Bandanawaz University, Kalaburagi, India",

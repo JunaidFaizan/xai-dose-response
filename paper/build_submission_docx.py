@@ -35,13 +35,14 @@ def main():
     d = new_document()
     d.add_heading("Declaration of interests", level=1)
     d.add_paragraph(TITLE)
-    d.add_paragraph("Author: Md Junaid Faizan Shaikh")
+    d.add_paragraph("Authors: Raafiya Gulmeher, Md Junaid Faizan Shaikh (corresponding author), Asma Parveen")
     d.add_paragraph("Convenience draft. The file that is uploaded at submission must be generated with the journal's "
-                    "declarations tool (Elsevier); copy the author's choice below into it.").runs[0].italic = True
-    d.add_paragraph("\u2612 The author declares that he has no known competing financial interests or personal "
+                    "declarations tool (Elsevier); copy the authors' choice below into it. Each author confirms "
+                    "the declaration.").runs[0].italic = True
+    d.add_paragraph("\u2612 The authors declare that they have no known competing financial interests or personal "
                     "relationships that could have appeared to influence the work reported in this paper.")
-    d.add_paragraph("\u2610 The author declares the following financial interests/personal relationships which may be "
-                    "considered as potential competing interests:")
+    d.add_paragraph("\u2610 The authors declare the following financial interests/personal relationships which may "
+                    "be considered as potential competing interests:")
     d.save(OUT / "declaration_of_competing_interests.docx")
 
     d = new_document()
