@@ -19,7 +19,7 @@ author (or a later step) must do it.
 ### 2. Title page
 - [x] Article title; three authors in the decided order (Dr Raafiya Gulmeher, Md Junaid Faizan Shaikh, Dr Asma Parveen; AUTHOR_ANSWERS.md, "Authorship change"; prefix "Dr" for the first and third authors, author decision 2026-11-26), given and family names, affiliations with superscript letters, corresponding author (Md Junaid Faizan Shaikh) marked with an asterisk; co-authors by name only
 - [x] Dr Asma Parveen's department and affiliation: affiliation a, the same department as the other authors (D38, done 2026-11-26)
-- [ ] Spelling of "Gulmeher" confirmed with the co-author (the staff page shows "Gulmaher"; D40)
+- [x] Spelling of "Gulmeher" confirmed by her ORCID record 0000-0001-7445-1849 (2026-11-26) (the staff page shows "Gulmaher"; D40)
 - [x] Full postal address of the affiliation including the country (D32, done 2026-11-28)
 - [x] Corresponding author e-mail, personal Gmail, printed on the title page (D14, done 2026-11-28); the cover letter has one neutral sentence saying that there is no institutional address at present
 - [x] ORCID 0009-0002-6565-1835 (corresponding author only)

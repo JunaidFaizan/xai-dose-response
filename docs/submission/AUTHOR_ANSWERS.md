@@ -51,3 +51,5 @@ family names, so the journal's production may remove academic titles at proof st
 "Dr" goes in the separate Title field (UPLOAD_CHECKLIST.md, Step 4).
 
 Other optional items, all off: SSRN preprint posting, Data in Brief / MethodsX co-submission, LaTeX version, graphical abstract.
+
+First author's details (author, 2026-11-26; checked by the parent on the public ORCID API): Dr Raafiya Gulmeher, ORCID 0000-0001-7445-1849, Scopus Author ID 58876280800, e-mail raafiya@kbn.university. The spelling "Gulmeher" is confirmed by her ORCID record (given names "Raafiya Gulmeher"); the staff page spelling "Gulmaher" is not used. Her ORCID is printed on the title page of the submission build; her e-mail and Scopus ID are only for the submission system. Dr Asma Parveen: name only.

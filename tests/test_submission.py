@@ -145,12 +145,17 @@ class SubmissionBuild(unittest.TestCase):
         self.assertEqual(self.main.count("junaid.faizan.codes@gmail.com"), 1)
         self.assertIn("junaid.faizan.codes@gmail.com", head)
         # three authors in the decided order, the corresponding author marked (author decision, 2026-11-26)
-        self.assertIn("Dr Raafiya Gulmehera, Md Junaid Faizan Shaikha,*, Dr Asma Parveena", head)
+        self.assertIn("Dr\u00a0Raafiya Gulmehera, Md Junaid Faizan Shaikha,*, Dr\u00a0Asma Parveena", head)
         self.assertIn("* Corresponding author. E-mail: junaid.faizan.codes@gmail.com", head)
         self.assertNotIn("Sole author", self.main)
-        self.assertIn("Dr Raafiya Gulmeher: Supervision. Md Junaid Faizan Shaikh: Conceptualization, Methodology, "
+        # the first author's ORCID is on the title page only; neither her e-mail nor her Scopus ID is printed
+        self.assertIn("Dr\u00a0Raafiya Gulmeher: 0000-0001-7445-1849", head)
+        self.assertEqual(self.main.count("0000-0001-7445-1849"), 1)
+        self.assertNotIn("kbn.university", self.main)
+        self.assertNotIn("58876280800", self.main)
+        self.assertIn("Dr\u00a0Raafiya Gulmeher: Supervision. Md Junaid Faizan Shaikh: Conceptualization, Methodology, "
                       "Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing "
-                      "\u2013 original draft, Writing \u2013 review & editing, Project administration. Dr Asma Parveen: "
+                      "\u2013 original draft, Writing \u2013 review & editing, Project administration. Dr\u00a0Asma Parveen: "
                       "Supervision.", self.main)
         self.assertEqual(self.main.count("Supervision"), 2)
         # one affiliation for all three authors (author decision, 2026-11-26)

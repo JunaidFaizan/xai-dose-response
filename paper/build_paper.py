@@ -2304,13 +2304,13 @@ PARVEEN_CREDIT = "Supervision"
 # Submission title page and supplement: authors in the decided order (AUTHOR_ANSWERS.md, "Authorship change"),
 # given and family name, affiliation letters; the corresponding author is marked with an asterisk; the first and
 # third authors carry the prefix "Dr" (author decision, 2026-11-26)
-AUTHORS = [("Dr Raafiya Gulmeher", "a"), ("Md Junaid Faizan Shaikh", "a,*"), ("Dr Asma Parveen", "a")]
+AUTHORS = [("Dr\u00a0Raafiya Gulmeher", "a"), ("Md Junaid Faizan Shaikh", "a,*"), ("Dr\u00a0Asma Parveen", "a")]
 AFFILIATIONS = [("a", "Department of Computer Science and Engineering, Khaja Bandanawaz University, Administrative "
                       "Building, Khaja Bandanawaz University Campus, Rauza-i Buzurg, Kalaburagi, Karnataka 585104, "
                       "India")]
-CREDIT_STATEMENT = ("**Dr Raafiya Gulmeher:** Supervision. **Md Junaid Faizan Shaikh:** Conceptualization, Methodology, "
+CREDIT_STATEMENT = ("**Dr\u00a0Raafiya Gulmeher:** Supervision. **Md Junaid Faizan Shaikh:** Conceptualization, Methodology, "
                     "Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing "
-                    "\u2013 original draft, Writing \u2013 review & editing, Project administration. **Dr Asma "
+                    "\u2013 original draft, Writing \u2013 review & editing, Project administration. **Dr\u00a0Asma "
                     "Parveen:** " + PARVEEN_CREDIT + ".")
 
 
@@ -2326,6 +2326,8 @@ def author_block(corresponding=True):
         b.add_run(" " + text).font.size = Pt(10)
     if corresponding:
         para("* Corresponding author. E-mail: junaid.faizan.codes@gmail.com  \u00b7  ORCID: 0009-0002-6565-1835",
+             align=WD_ALIGN_PARAGRAPH.CENTER, size=10)
+        para("ORCID of the first author, Dr\u00a0Raafiya Gulmeher: 0000-0001-7445-1849",
              align=WD_ALIGN_PARAGRAPH.CENTER, size=10)
 
 
