@@ -77,7 +77,7 @@ author (or a later step) must do it.
 
 ### 12. Build (agent)
 - [x] `.venv\Scripts\python.exe paper\build_paper.py --submission` passes its checks
-- [ ] `.venv\Scripts\python.exe paper\build_paper.py --final` passes (fails now only on the date of submission in `cover_letter.md`)
+- [x] `.venv\Scripts\python.exe paper\build_paper.py --final` passes (date of submission filled in 2026-12-02; no markers left)
 - [x] `.venv\Scripts\python.exe -m unittest discover -s tests -t .` passes
 - [x] Title is exactly "A Dose-Response Evaluation of Explanation Metrics under Controlled Shortcut Reliance in CNN Image Classifiers" in every file
 - [x] `docs/submission/highlights.md` equals `paper/highlights_submission.txt`

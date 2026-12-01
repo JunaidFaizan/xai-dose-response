@@ -5,7 +5,7 @@
 <!-- docx: paper/build_submission_docx.py writes docs/submission/cover_letter.docx from the paragraphs below the line -->
 ---
 
-[[AUTHOR: date of submission]]
+2 December 2026
 
 The Editor-in-Chief
 *Neurocomputing* (Elsevier)

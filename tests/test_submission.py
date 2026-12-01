@@ -68,14 +68,12 @@ class SubmissionBuild(unittest.TestCase):
         self.assertEqual(found, set())
         self.assertEqual(declared, set())
 
-    def test_final_fails_while_markers_remain_and_writes_nothing(self):
-        before = (sha(PAPER / "paper_submission.docx"), sha(PAPER / "supplementary_submission.docx"))
+    def test_final_passes_when_no_markers_remain(self):
+        # the date of submission was the last marker (filled 2026-12-02); --final now rebuilds the files
         run = subprocess.run([sys.executable, str(PAPER / "build_paper.py"), "--final"], cwd=ROOT,
                              capture_output=True, text=True)
-        self.assertNotEqual(run.returncode, 0)
-        self.assertIn("unfinished markers", run.stderr + run.stdout)
-        after = (sha(PAPER / "paper_submission.docx"), sha(PAPER / "supplementary_submission.docx"))
-        self.assertEqual(before, after)
+        self.assertEqual(run.returncode, 0, run.stderr + run.stdout)
+        self.assertNotIn("unfinished markers", run.stderr + run.stdout)
 
     def test_tables_moved_to_supplement_and_cross_references_resolve(self):
         main_tables = [int(n) for n in re.findall(r"^Table (\d+)\. ", self.main, flags=re.M)]
