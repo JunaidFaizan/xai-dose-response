@@ -12,7 +12,7 @@ The Editor-in-Chief
 
 Dear Editor-in-Chief,
 
-On behalf of all authors, I submit the manuscript "A Dose-Response Evaluation of Explanation Metrics under Controlled Shortcut Reliance in CNN Image Classifiers" by Raafiya Gulmeher, Md Junaid Faizan Shaikh and Asma Parveen for consideration as a Regular article in *Neurocomputing*.
+On behalf of all authors, I submit the manuscript "A Dose-Response Evaluation of Explanation Metrics under Controlled Shortcut Reliance in CNN Image Classifiers" by Dr Raafiya Gulmeher, Md Junaid Faizan Shaikh and Dr Asma Parveen for consideration as a Regular article in *Neurocomputing*.
 
 Deletion and insertion metrics decide which explanations of neural image classifiers are called faithful, but they are rarely tested against a known model reliance. We trained 293 convolutional neural networks in which a signed training dose sets the measured, chance-corrected reliance on an injected shortcut, on Oxford-IIIT Pet, CIFAR-10, MNIST and PneumoniaMNIST, and scored fixed oracle explanations with four metrics. The metrics respond to reliance but are not calibrated to it: black and blur deletion prefer the shortcut explanation for most models that barely use the shortcut, and the verdicts depend on the size and form of the explanations compared. The study gives a controlled, pre-registered test bed for the faithfulness metrics used to explain trained neural networks; it is an empirical study with a new protocol, not a combination of existing algorithms.
 

@@ -46,8 +46,9 @@ Upload the PDF of every figure. All eight figures are vector PDFs redrawn from t
 - Abstract: paste from the manuscript (247 words as Word counts them).
 - Keywords, as in the paper: Explainable AI; Faithfulness metrics; Perturbation metrics; Shortcut learning;
   Meta-evaluation; Pre-registration.
-- Authors, in this order: 1. Raafiya Gulmeher; 2. Md Junaid Faizan Shaikh; 3. Asma Parveen (names exactly as on
-  the title page). Corresponding author: Md Junaid Faizan Shaikh, Khaja Bandanawaz University, ORCID
+- Authors, in this order: 1. Dr Raafiya Gulmeher; 2. Md Junaid Faizan Shaikh; 3. Dr Asma Parveen (names exactly as
+  on the title page). In Elsevier's submission system, enter "Dr" in the separate Title field and the names in the
+  given-name and family-name fields (Raafiya / Gulmeher; Md Junaid Faizan / Shaikh; Asma / Parveen). Corresponding author: Md Junaid Faizan Shaikh, Khaja Bandanawaz University, ORCID
   **0009-0002-6565-1835** (link the ORCID account if asked). The co-authors are entered by name only; if the
   system requires an e-mail for a co-author, ask that co-author for it (none is in the paper).
 - Corresponding e-mail: junaid.faizan.codes@gmail.com. This is a personal address; it is printed on the title page

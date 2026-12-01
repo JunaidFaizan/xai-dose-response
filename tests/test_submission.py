@@ -145,12 +145,12 @@ class SubmissionBuild(unittest.TestCase):
         self.assertEqual(self.main.count("junaid.faizan.codes@gmail.com"), 1)
         self.assertIn("junaid.faizan.codes@gmail.com", head)
         # three authors in the decided order, the corresponding author marked (author decision, 2026-11-26)
-        self.assertIn("Raafiya Gulmehera, Md Junaid Faizan Shaikha,*, Asma Parveena", head)
+        self.assertIn("Dr Raafiya Gulmehera, Md Junaid Faizan Shaikha,*, Dr Asma Parveena", head)
         self.assertIn("* Corresponding author. E-mail: junaid.faizan.codes@gmail.com", head)
         self.assertNotIn("Sole author", self.main)
-        self.assertIn("Raafiya Gulmeher: Supervision. Md Junaid Faizan Shaikh: Conceptualization, Methodology, "
+        self.assertIn("Dr Raafiya Gulmeher: Supervision. Md Junaid Faizan Shaikh: Conceptualization, Methodology, "
                       "Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing "
-                      "\u2013 original draft, Writing \u2013 review & editing, Project administration. Asma Parveen: "
+                      "\u2013 original draft, Writing \u2013 review & editing, Project administration. Dr Asma Parveen: "
                       "Supervision.", self.main)
         self.assertEqual(self.main.count("Supervision"), 2)
         # one affiliation for all three authors (author decision, 2026-11-26)

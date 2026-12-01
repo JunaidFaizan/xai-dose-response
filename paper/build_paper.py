@@ -2302,14 +2302,15 @@ DECLARED_MARKERS: set[str] = set()
 PARVEEN_CREDIT = "Supervision"
 
 # Submission title page and supplement: authors in the decided order (AUTHOR_ANSWERS.md, "Authorship change"),
-# given and family name, affiliation letters; the corresponding author is marked with an asterisk
-AUTHORS = [("Raafiya Gulmeher", "a"), ("Md Junaid Faizan Shaikh", "a,*"), ("Asma Parveen", "a")]
+# given and family name, affiliation letters; the corresponding author is marked with an asterisk; the first and
+# third authors carry the prefix "Dr" (author decision, 2026-11-26)
+AUTHORS = [("Dr Raafiya Gulmeher", "a"), ("Md Junaid Faizan Shaikh", "a,*"), ("Dr Asma Parveen", "a")]
 AFFILIATIONS = [("a", "Department of Computer Science and Engineering, Khaja Bandanawaz University, Administrative "
                       "Building, Khaja Bandanawaz University Campus, Rauza-i Buzurg, Kalaburagi, Karnataka 585104, "
                       "India")]
-CREDIT_STATEMENT = ("**Raafiya Gulmeher:** Supervision. **Md Junaid Faizan Shaikh:** Conceptualization, Methodology, "
+CREDIT_STATEMENT = ("**Dr Raafiya Gulmeher:** Supervision. **Md Junaid Faizan Shaikh:** Conceptualization, Methodology, "
                     "Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing "
-                    "\u2013 original draft, Writing \u2013 review & editing, Project administration. **Asma "
+                    "\u2013 original draft, Writing \u2013 review & editing, Project administration. **Dr Asma "
                     "Parveen:** " + PARVEEN_CREDIT + ".")
 
 

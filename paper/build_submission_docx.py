@@ -35,7 +35,7 @@ def main():
     d = new_document()
     d.add_heading("Declaration of interests", level=1)
     d.add_paragraph(TITLE)
-    d.add_paragraph("Authors: Raafiya Gulmeher, Md Junaid Faizan Shaikh (corresponding author), Asma Parveen")
+    d.add_paragraph("Authors: Dr Raafiya Gulmeher, Md Junaid Faizan Shaikh (corresponding author), Dr Asma Parveen")
     d.add_paragraph("Convenience draft. The file that is uploaded at submission must be generated with the journal's "
                     "declarations tool (Elsevier); copy the authors' choice below into it. Each author confirms "
                     "the declaration.").runs[0].italic = True

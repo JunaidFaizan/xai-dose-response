@@ -42,4 +42,12 @@ Khaja Bandanawaz University (affiliation a for everyone; affiliation b removed).
 Supervision. Still open: both co-authors' written approval of the final version (D41) and the spelling
 "Gulmeher" (D40).
 
+Author's decision (2026-11-26): the first and third authors carry the prefix "Dr" everywhere their names appear
+in the submission: "Dr Raafiya Gulmeher" and "Dr Asma Parveen" (no full stop after Dr, as in the guide's message).
+The second author stays "Md Junaid Faizan Shaikh" (no prefix). Applied to the --submission build (title page and
+supplement author lines, CRediT statement), the cover letter, declarations.md, highlights.docx and the checklists; the
+draft build, the Zenodo records and CITATION.cff keep the plain names. Note: Elsevier's guide asks for given and
+family names, so the journal's production may remove academic titles at proof stage. In the submission system,
+"Dr" goes in the separate Title field (UPLOAD_CHECKLIST.md, Step 4).
+
 Other optional items, all off: SSRN preprint posting, Data in Brief / MethodsX co-submission, LaTeX version, graphical abstract.

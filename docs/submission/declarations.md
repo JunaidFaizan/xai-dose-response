@@ -9,15 +9,15 @@ from its declarations tool (`declaration_of_competing_interests.docx` is only a 
 double square brackets starting with `AUTHOR:` are for the author.
 
 **Authors** (in this order; author decision of 2026-11-26, AUTHOR_ANSWERS.md, "Authorship change").
-1. Raafiya Gulmeher (a). 2. Md Junaid Faizan Shaikh (a, corresponding author). 3. Asma Parveen (a).
+1. Dr Raafiya Gulmeher (a). 2. Md Junaid Faizan Shaikh (a, corresponding author). 3. Dr Asma Parveen (a).
 (a) Department of Computer Science and Engineering, Khaja Bandanawaz University, Administrative Building, Khaja
 Bandanawaz University Campus, Rauza-i Buzurg, Kalaburagi, Karnataka 585104, India.
 Corresponding author: Md Junaid Faizan Shaikh. E-mail: junaid.faizan.codes@gmail.com. ORCID 0009-0002-6565-1835.
 The co-authors are listed by name only (no e-mail, no ORCID).
 
-**CRediT authorship contribution statement.** Raafiya Gulmeher: Supervision. Md Junaid Faizan Shaikh:
+**CRediT authorship contribution statement.** Dr Raafiya Gulmeher: Supervision. Md Junaid Faizan Shaikh:
 Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization,
-Writing – original draft, Writing – review & editing, Project administration. Asma Parveen:
+Writing – original draft, Writing – review & editing, Project administration. Dr Asma Parveen:
 Supervision.
 
 **Declaration of competing interest.** The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
