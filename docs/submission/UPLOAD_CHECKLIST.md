@@ -17,6 +17,7 @@ and `paper\build_submission_docx.py`). Rebuild and re-check the sizes if anythin
 
 | Item type | File | Size (bytes) |
 |---|---|---|
+| Abstract (required file in the journal form) | `docs/submission/abstract.docx` (the abstract only, 247 words, same text as in the manuscript) | see file |
 | Manuscript | `paper/paper_submission.docx` (47 pages in Word, 3 of them landscape table pages) | 4529050 |
 | Highlights | `docs/submission/highlights.docx` (editable; same five bullets as `paper/highlights_submission.txt`, 366 bytes, if a text file is wanted) | 36955 |
 | Figure 1 | `paper/figures_submission/Figure_1.pdf` (vector) | 44791 |
