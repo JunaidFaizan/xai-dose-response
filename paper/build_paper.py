@@ -56,16 +56,31 @@ FIG_SRC = FIG_SUB / "_src"  # intermediate vector and 300 dpi sources of the reg
 # Modes: default = the guide-review draft (unchanged); --submission = journal version (main text
 # plus a separate supplementary document); --final = submission build that fails while any [[...]] marker remains.
 FINAL = "--final" in sys.argv
-SUBMISSION = FINAL or "--submission" in sys.argv
-OUTPUT = PAPER / ("paper_submission.docx" if SUBMISSION else "paper_draft.docx")
-SUPP_OUTPUT = PAPER / "supplementary_submission.docx"
+# --mlj = the same submission text formatted for Machine Learning (Springer): author-year citations (APA 7), title
+# page with ORCIDs and acknowledgements, "Statements and Declarations", Online Resource 1 (ESM_1) instead of the
+# supplementary material; writes only into paper/mlj/. --mlj --final fails while any [[...]] marker remains in the
+# MLJ manuscript or in docs/submission/mlj/. Without --mlj the draft and the Neurocomputing builds are unchanged.
+MLJ = "--mlj" in sys.argv
+SUBMISSION = FINAL or MLJ or "--submission" in sys.argv
+MLJ_DIR = PAPER / "mlj"
+MLJ_DOCS = ROOT / "docs" / "submission" / "mlj"
+OUTPUT = MLJ_DIR / "MLJ_manuscript.docx" if MLJ else PAPER / ("paper_submission.docx" if SUBMISSION else
+                                                                "paper_draft.docx")
+SUPP_OUTPUT = MLJ_DIR / "ESM_1.docx" if MLJ else PAPER / "supplementary_submission.docx"
 HIGHLIGHTS_OUTPUT = PAPER / "highlights_submission.txt"
+if MLJ:  # MLJ figure files Figure_N.pdf go next to the manuscript; the intermediate sources stay in FIG_SRC
+    FIG_SUB = MLJ_DIR
 SUPP_ORDER = ["prereg", "matched", "pairs", "legacy", "sets"]  # Supplementary Tables S1..S5
 
 
 def S(draft, submission):
     """Text that differs between the guide-review draft and the journal submission."""
     return submission if SUBMISSION else draft
+
+
+def M(submission, mlj):
+    """Text that differs between the Neurocomputing submission and the Machine Learning (MLJ) build."""
+    return mlj if MLJ else submission
 
 
 def tref(key, number):
@@ -723,11 +738,335 @@ if SUBMISSION:
     }
     assert set(REFERENCES_ELSEVIER) == set(REFERENCES), set(REFERENCES) ^ set(REFERENCES_ELSEVIER)
     REFERENCES = REFERENCES_ELSEVIER
+if MLJ:
+    # Machine Learning (Springer): APA 7 reference list, alphabetical by the first author's surname, all authors up
+    # to 20 (first 19, an ellipsis and the last author above that), journal and book titles in *italics*, DOIs as
+    # https://doi.org/ links. Same works as the Elsevier list; author lists that the Elsevier list shortened with
+    # "et al." were completed from arXiv (export.arxiv.org) and Crossref on 2026-12-05. One addition, Clark et al.
+    # 2024 (XAI-TRIS, Machine Learning), checked on https://api.crossref.org/works/10.1007/s10994-024-06574-3.
+    # Each entry: authors ("Surname, I." or a group name), year, the rest of the entry.
+    _D = "https://doi.org/"
+    _AX = "https://doi.org/10.48550/arXiv."
+    _ABS = "https://arxiv.org/abs/"
+    MLJ_REFERENCES = {
+        "simonyan": (["Simonyan, K.", "Vedaldi, A.", "Zisserman, A."], 2014,
+                     "Deep inside convolutional networks: Visualising image classification models and saliency maps. "
+                     "In *ICLR Workshop*."),
+        "smilkov": (["Smilkov, D.", "Thorat, N.", "Kim, B.", "Vi\u00e9gas, F.", "Wattenberg, M."], 2017,
+                    "*SmoothGrad: Removing noise by adding noise* (arXiv:1706.03825). arXiv. " + _AX + "1706.03825"),
+        "sundararajan": (["Sundararajan, M.", "Taly, A.", "Yan, Q."], 2017,
+                         "Axiomatic attribution for deep networks. In *Proceedings of the International Conference on "
+                         "Machine Learning (ICML)*."),
+        "selvaraju": (["Selvaraju, R. R.", "Cogswell, M.", "Das, A.", "Vedantam, R.", "Parikh, D.", "Batra, D."], 2017,
+                      "Grad-CAM: Visual explanations from deep networks via gradient-based localization. In "
+                      "*Proceedings of the IEEE International Conference on Computer Vision (ICCV)* (pp. 618\u2013626). "
+                      + _D + "10.1109/ICCV.2017.74"),
+        "zeiler": (["Zeiler, M. D.", "Fergus, R."], 2014,
+                   "Visualizing and understanding convolutional networks. In *Proceedings of the European Conference "
+                   "on Computer Vision (ECCV)* (pp. 818\u2013833). Springer. " + _D + "10.1007/978-3-319-10590-1_53"),
+        "captum": (["Kokhlikyan, N.", "Miglani, V.", "Martin, M.", "Wang, E.", "Alsallakh, B.", "Reynolds, J.",
+                    "Melnikov, A.", "Kliushkina, N.", "Araya, C.", "Yan, S.", "Reblitz-Richardson, O."], 2020,
+                   "*Captum: A unified and generic model interpretability library for PyTorch* (arXiv:2009.07896; "
+                   "software version 0.9.0, https://github.com/pytorch/captum). arXiv. " + _AX + "2009.07896"),
+        "samek": (["Samek, W.", "Binder, A.", "Montavon, G.", "Lapuschkin, S.", "M\u00fcller, K.-R."], 2017,
+                  "Evaluating the visualization of what a deep neural network has learned. *IEEE Transactions on "
+                  "Neural Networks and Learning Systems*, *28*(11), 2660\u20132673. " + _D + "10.1109/TNNLS.2016.2599820"),
+        "petsiuk": (["Petsiuk, V.", "Das, A.", "Saenko, K."], 2018,
+                    "RISE: Randomized input sampling for explanation of black-box models. In *Proceedings of the "
+                    "British Machine Vision Conference (BMVC)*."),
+        "adebayo2018": (["Adebayo, J.", "Gilmer, J.", "Muelly, M.", "Goodfellow, I.", "Hardt, M.", "Kim, B."], 2018,
+                        "Sanity checks for saliency maps. In *Advances in Neural Information Processing Systems "
+                        "(NeurIPS)*."),
+        "he": (["He, K.", "Zhang, X.", "Ren, S.", "Sun, J."], 2016,
+               "Deep residual learning for image recognition. In *Proceedings of the IEEE Conference on Computer Vision "
+               "and Pattern Recognition (CVPR)* (pp. 770\u2013778). " + _D + "10.1109/CVPR.2016.90"),
+        "medmnist": (["Yang, J.", "Shi, R.", "Wei, D.", "Liu, Z.", "Zhao, L.", "Ke, B.", "Pfister, H.", "Ni, B."], 2023,
+                     "MedMNIST v2 \u2013 A large-scale lightweight benchmark for 2D and 3D biomedical image "
+                     "classification. *Scientific Data*, *10*, Article 41. " + _D + "10.1038/s41597-022-01721-8. "
+                     "Dataset and code: https://medmnist.com/ (software version 3.0.2)"),
+        "kermany": (["Kermany, D. S.", "Goldbaum, M.", "Cai, W.", "Valentim, C. C. S.", "Liang, H.", "Baxter, S. L.",
+                     "McKeown, A.", "Yang, G.", "Wu, X.", "Yan, F.", "Dong, J.", "Prasadha, M. K.", "Pei, J.",
+                     "Ting, M. Y. L.", "Zhu, J.", "Li, C.", "Hewett, S.", "Dong, J.", "Ziyar, I.", "Shi, A.",
+                     "Zhang, R.", "Zheng, L.", "Hou, R.", "Shi, W.", "Fu, X.", "Duan, Y.", "Huu, V. A. N.", "Wen, C.",
+                     "Zhang, E. D.", "Zhang, C. L.", "Li, O.", "Wang, X.", "Singer, M. A.", "Sun, X.", "Xu, J.",
+                     "Tafreshi, A.", "Lewis, M. A.", "Xia, H.", "Zhang, K."], 2018,
+                    "Identifying medical diagnoses and treatable diseases by image-based deep learning. *Cell*, "
+                    "*172*(5), 1122\u20131131.e9. " + _D + "10.1016/j.cell.2018.02.010"),
+        "pets": (["Parkhi, O. M.", "Vedaldi, A.", "Zisserman, A.", "Jawahar, C. V."], 2012,
+                 "Cats and dogs. In *Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition "
+                 "(CVPR)* (pp. 3498\u20133505). " + _D + "10.1109/CVPR.2012.6248092. Oxford-IIIT Pet dataset (CC BY-SA "
+                 "4.0): https://www.robots.ox.ac.uk/~vgg/data/pets/"),
+        "ross": (["Ross, A. S.", "Hughes, M. C.", "Doshi-Velez, F."], 2017,
+                 "Right for the right reasons: Training differentiable models by constraining their explanations. In "
+                 "*Proceedings of the International Joint Conference on Artificial Intelligence (IJCAI)* "
+                 "(pp. 2662\u20132670). " + _D + "10.24963/ijcai.2017/371"),
+        "bam": (["Yang, M.", "Kim, B."], 2019,
+                "*Benchmarking attribution methods with relative feature importance* (arXiv:1907.09701). arXiv. "
+                + _AX + "1907.09701"),
+        "smerf": (["Kim, J. S.", "Plumb, G.", "Talwalkar, A."], 2022,
+                  "Sanity simulations for saliency methods. In *Proceedings of the 39th International Conference on "
+                  "Machine Learning (ICML)* (PMLR 162, pp. 11173\u201311200)."),
+        "bastings": (["Bastings, J.", "Ebert, S.", "Zablotskaia, P.", "Sandholm, A.", "Filippova, K."], 2022,
+                     "\u201cWill you find these shortcuts?\u201d A protocol for evaluating the faithfulness of input "
+                     "salience methods for text classification. In *Proceedings of the 2022 Conference on Empirical "
+                     "Methods in Natural Language Processing (EMNLP)* (pp. 976\u2013991). "
+                     + _D + "10.18653/v1/2022.emnlp-main.64"),
+        "zhou": (["Zhou, Y.", "Booth, S.", "Ribeiro, M. T.", "Shah, J."], 2022,
+                 "Do feature attribution methods correctly attribute features? *Proceedings of the AAAI Conference on "
+                 "Artificial Intelligence*, *36*(9), 9623\u20139633. " + _D + "10.1609/aaai.v36i9.21196"),
+        "lin": (["Lin, Y.-S.", "Lee, W.-C.", "Celik, Z. B."], 2021,
+                "What do you see? Evaluation of explainable artificial intelligence (XAI) interpretability through "
+                "neural backdoors. In *Proceedings of the 27th ACM SIGKDD Conference on Knowledge Discovery and Data "
+                "Mining (KDD)* (pp. 1027\u20131035). " + _D + "10.1145/3447548.3467213"),
+        "backx": (["Yang, P.", "Akhtar, N.", "Jiang, J.", "Mian, A."], 2024,
+                  "*A backdoor-based explainable AI benchmark for high fidelity evaluation of attributions (BackX)* "
+                  "(arXiv:2405.02344). arXiv. " + _AX + "2405.02344"),
+        "adebayo2022": (["Adebayo, J.", "Muelly, M.", "Abelson, H.", "Kim, B."], 2022,
+                        "Post hoc explanations may be ineffective for detecting unknown spurious correlation. In "
+                        "*International Conference on Learning Representations (ICLR)*."),
+        "sun": (["Sun, S.", "Koch, L. M.", "Baumgartner, C. F."], 2023,
+                "Right for the wrong reason: Can interpretable ML techniques detect spurious correlations? In *Medical "
+                "Image Computing and Computer Assisted Intervention (MICCAI)* (pp. 425\u2013434). Springer. "
+                + _D + "10.1007/978-3-031-43895-0_40"),
+        "arras": (["Arras, L.", "Osman, A.", "Samek, W."], 2022,
+                  "CLEVR-XAI: A benchmark dataset for the ground truth evaluation of neural network explanations. "
+                  "*Information Fusion*, *81*, 14\u201340. " + _D + "10.1016/j.inffus.2021.11.008"),
+        "funnybirds": (["Hesse, R.", "Schaub-Meyer, S.", "Roth, S."], 2023,
+                       "FunnyBirds: A synthetic vision dataset for a part-based analysis of explainable AI methods. In "
+                       "*Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)* "
+                       "(pp. 3958\u20133968). " + _D + "10.1109/ICCV51070.2023.00368"),
+        "xaiunits": (["Lee, J. R.", "Emami, S.", "Hollins, M. D.", "Wong, T. C. H.", "Villalobos S\u00e1nchez, C. I.",
+                      "Toni, F.", "Zhang, D.", "Dejl, A."], 2025,
+                     "XAI-Units: Benchmarking explainability methods with unit tests. In *Proceedings of the ACM "
+                     "Conference on Fairness, Accountability, and Transparency (FAccT)* (pp. 2892\u20132905). "
+                     + _D + "10.1145/3715275.3732186"),
+        "attributionlab": (["Zhang, Y.", "Li, Y.", "Brown, H.", "Rezaei, M.", "Bischl, B.", "Torr, P.", "Khakzar, A.",
+                            "Kawaguchi, K."], 2023,
+                           "AttributionLab: Faithfulness of feature attribution under controllable environments. In "
+                           "*NeurIPS 2023 Workshop XAI in Action (XAIA)*. " + _ABS + "2310.06514"),
+        "miro2026": (["Mir\u00f3-Nicolau, M.", "Spinnato, F.", "Guidotti, R."], 2026,
+                     "*A synthetic ground-truth framework for the evaluation of explainable AI methods* "
+                     "(arXiv:2609.30397). arXiv. " + _AX + "2609.30397"),
+        "oscar": (["Achara, A.", "Triantafillou, P.", "Puyol-Ant\u00f3n, E.", "Hammers, A.", "King, A. P."], 2025,
+                  "*Localising shortcut learning in pixel space via ordinal scoring correlations for attribution "
+                  "representations (OSCAR)* (arXiv:2512.18888). arXiv. " + _AX + "2512.18888"),
+        "tomsett": (["Tomsett, R.", "Harborne, D.", "Chakraborty, S.", "Gurram, P.", "Preece, A."], 2020,
+                    "Sanity checks for saliency metrics. *Proceedings of the AAAI Conference on Artificial "
+                    "Intelligence*, *34*(4), 6021\u20136029. " + _D + "10.1609/aaai.v34i04.6064"),
+        "metaquantus": (["Hedstr\u00f6m, A.", "Bommer, P.", "Wickstr\u00f8m, K. K.", "Samek, W.", "Lapuschkin, S.",
+                         "H\u00f6hne, M. M.-C."], 2023,
+                        "The meta-evaluation problem in explainable AI: Identifying reliable estimators with "
+                        "MetaQuantus. *Transactions on Machine Learning Research*. " + _ABS + "2302.07265"),
+        "quantus": (["Hedstr\u00f6m, A.", "Weber, L.", "Krakowczyk, D.", "Bareeva, D.", "Motzkus, F.", "Samek, W.",
+                     "Lapuschkin, S.", "H\u00f6hne, M. M.-C."], 2023,
+                    "Quantus: An explainable AI toolkit for responsible evaluation of neural network explanations and "
+                    "beyond. *Journal of Machine Learning Research*, *24*(34), 1\u201311."),
+        "latec": (["Klein, L.", "L\u00fcth, C. T.", "Schlegel, U.", "Bungert, T. J.", "El-Assady, M.", "J\u00e4ger, P. F."],
+                  2024, "Navigating the maze of explainable AI: A systematic approach to evaluating methods and "
+                  "metrics. In *Advances in Neural Information Processing Systems 37 (NeurIPS 2024), Datasets and "
+                  "Benchmarks Track*. " + _ABS + "2409.16756"),
+        "m4": (["Li, X.", "Du, M.", "Chen, J.", "Chai, Y.", "Lakkaraju, H.", "Xiong, H."], 2023,
+               "M4: A unified XAI benchmark for faithfulness evaluation of feature attribution methods across metrics, "
+               "modalities and models. In *Advances in Neural Information Processing Systems 36 (NeurIPS 2023), "
+               "Datasets and Benchmarks Track*."),
+        "gevaert": (["Gevaert, A.", "Rousseau, A.-J.", "Becker, T.", "Valkenborg, D.", "De Bie, T.", "Saeys, Y."], 2024,
+                    "Evaluating feature attribution methods in the image domain. *Machine Learning*, *113*(9), "
+                    "6019\u20136064. " + _D + "10.1007/s10994-024-06550-x"),
+        "xaitris": (["Clark, B.", "Wilming, R.", "Haufe, S."], 2024,
+                    "XAI-TRIS: Non-linear image benchmarks to quantify false positive post-hoc attribution of feature "
+                    "importance. *Machine Learning*, *113*(9), 6871\u20136910. " + _D + "10.1007/s10994-024-06574-3"),
+        "fidelity": (["Mir\u00f3-Nicolau, M.", "Jaume-i-Cap\u00f3, A.", "Moy\u00e0-Alcover, G."], 2024,
+                     "*A comprehensive study on fidelity metrics for XAI* (arXiv:2401.10640). arXiv. "
+                     + _AX + "2401.10640"),
+        "refinecam": (["Domeniconi, L.", "Stramiglio, A.", "Lombardi, M.", "Salti, S."], 2026,
+                      "*How to evaluate and refine your CAM* (arXiv:2605.14641; accepted at the International "
+                      "Conference on Pattern Recognition, ICPR 2026). arXiv. " + _AX + "2605.14641"),
+        "hesse2024": (["Hesse, R.", "Schaub-Meyer, S.", "Roth, S."], 2024,
+                      "Benchmarking the attribution quality of vision models. In *NeurIPS 2024 Datasets and Benchmarks "
+                      "Track*. " + _ABS + "2407.11910"),
+        "binder": (["Binder, A.", "Weber, L.", "Lapuschkin, S.", "Montavon, G.", "M\u00fcller, K.-R.", "Samek, W."], 2023,
+                   "Shortcomings of top-down randomization-based sanity checks for evaluations of deep neural network "
+                   "explanations. In *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition "
+                   "(CVPR)* (pp. 16143\u201316152). " + _D + "10.1109/CVPR52729.2023.01549"),
+        "sanityrevisited": (["Hedstr\u00f6m, A.", "Weber, L.", "Lapuschkin, S.", "H\u00f6hne, M. M.-C."], 2023,
+                            "Sanity checks revisited: An exploration to repair the model parameter randomisation test. "
+                            "In *NeurIPS 2023 Workshop XAI in Action (XAIA)*. " + _ABS + "2401.06465"),
+        "freshlook": (["Hedstr\u00f6m, A.", "Weber, L.", "Lapuschkin, S.", "H\u00f6hne, M."], 2024,
+                      "A fresh look at sanity checks for saliency maps. In *Explainable Artificial Intelligence (xAI "
+                      "2024)*, Communications in Computer and Information Science (pp. 403\u2013420). Springer. "
+                      + _D + "10.1007/978-3-031-63787-2_21"),
+        "rong": (["Rong, Y.", "Leemann, T.", "Borisov, V.", "Kasneci, G.", "Kasneci, E."], 2022,
+                 "A consistent and efficient evaluation strategy for attribution methods. In *Proceedings of the "
+                 "International Conference on Machine Learning (ICML)*. " + _ABS + "2202.00449"),
+        "roar": (["Hooker, S.", "Erhan, D.", "Kindermans, P.-J.", "Kim, B."], 2019,
+                 "A benchmark for interpretability methods in deep neural networks. In *Advances in Neural Information "
+                 "Processing Systems (NeurIPS)*. " + _ABS + "1806.10758"),
+        "roarpitfalls": (["Song, J.", "Cha, K.", "Seo, J."], 2026,
+                         "On pitfalls of RemOve-And-Retrain: Data processing inequality perspective. In *ICML 2026 "
+                         "Workshop on Mechanistic Interpretability*. " + _ABS + "2304.13836"),
+        "blucher": (["Bl\u00fccher, S.", "Vielhaben, J.", "Strodthoff, N."], 2024,
+                    "Decoupling pixel flipping and occlusion strategy for consistent XAI benchmarks. *Transactions on "
+                    "Machine Learning Research*. " + _ABS + "2401.06654"),
+        "baseline": (["Picard, A. M.", "Boissin, T.", "Subhash, V.", "Cad\u00e8ne, R.", "Fel, T."], 2025,
+                     "*Back to the baseline: Examining baseline effects on explainability metrics* (arXiv:2512.11433). "
+                     "arXiv. " + _AX + "2512.11433"),
+        "aim": (["Hsieh, C.-Y.", "Fang, H.-Y.", "Wei, C.-S."], 2026,
+                "*AIM: Adversarial information masking for faithfulness evaluation of saliency maps* "
+                "(arXiv:2605.16905). arXiv. " + _AX + "2605.16905"),
+        "flexibility": (["Wickstr\u00f8m, K.", "H\u00f6hne, M. M.-C.", "Hedstr\u00f6m, A."], 2024,
+                        "From flexibility to manipulation: The slippery slope of XAI evaluation. In *ECCV 2024 "
+                        "Workshop on Explainable Computer Vision*. " + _ABS + "2412.05592"),
+        "gomez": (["Gomez, T.", "Fr\u00e9our, T.", "Mouch\u00e8re, H."], 2022,
+                  "Metrics for saliency map evaluation of deep learning explanation methods. In *Pattern Recognition "
+                  "and Artificial Intelligence (ICPRAI 2022)*, Lecture Notes in Computer Science (pp. 84\u201395). "
+                  "Springer. " + _D + "10.1007/978-3-031-09037-0_8"),
+        "saco": (["Wu, J.", "Kang, W.", "Tang, H.", "Hong, Y.", "Yan, Y."], 2024,
+                 "On the faithfulness of vision transformer explanations. In *Proceedings of the IEEE/CVF Conference on "
+                 "Computer Vision and Pattern Recognition (CVPR)* (pp. 10936\u201310945). "
+                 + _D + "10.1109/CVPR52733.2024.01040"),
+        "bilodeau": (["Bilodeau, B.", "Jaques, N.", "Koh, P. W.", "Kim, B."], 2024,
+                     "Impossibility theorems for feature attribution. *Proceedings of the National Academy of "
+                     "Sciences*, *121*(2), Article e2304406120. " + _D + "10.1073/pnas.2304406120"),
+        "lapuschkin": (["Lapuschkin, S.", "W\u00e4ldchen, S.", "Binder, A.", "Montavon, G.", "Samek, W.",
+                        "M\u00fcller, K.-R."], 2019,
+                       "Unmasking Clever Hans predictors and assessing what machines really learn. *Nature "
+                       "Communications*, *10*, Article 1096. " + _D + "10.1038/s41467-019-08987-4"),
+        "degrave": (["DeGrave, A. J.", "Janizek, J. D.", "Lee, S.-I."], 2021,
+                    "AI for radiographic COVID-19 detection selects shortcuts over signal. *Nature Machine "
+                    "Intelligence*, *3*(7), 610\u2013619. " + _D + "10.1038/s42256-021-00338-7"),
+        "hermann": (["Hermann, K. L.", "Mobahi, H.", "Fel, T.", "Mozer, M. C."], 2024,
+                    "On the foundations of shortcut learning. In *International Conference on Learning Representations "
+                    "(ICLR)*. " + _ABS + "2310.16228"),
+        "suhail": (["Suhail, P.", "Goel, V.", "Sethi, A."], 2025,
+                   "*Shortcut learning susceptibility in vision classifiers* (arXiv:2502.09150). arXiv. "
+                   + _AX + "2502.09150"),
+        "bouthillier": (["Bouthillier, X.", "Delaunay, P.", "Bronzi, M.", "Trofimov, A.", "Nichyporuk, B.",
+                         "Szeto, J.", "Sepah, N.", "Raff, E.", "Madan, K.", "Voleti, V.", "Ebrahimi Kahou, S.",
+                         "Michalski, V.", "Serdyuk, D.", "Arbel, T.", "Pal, C.", "Varoquaux, G.", "Vincent, P."], 2021,
+                        "Accounting for variance in machine learning benchmarks. In *Proceedings of Machine Learning "
+                        "and Systems (MLSys)*. " + _ABS + "2103.03098"),
+        "agarwal": (["Agarwal, R.", "Schwarzer, M.", "Castro, P. S.", "Courville, A.", "Bellemare, M. G."], 2021,
+                    "Deep reinforcement learning at the edge of the statistical precipice. In *Advances in Neural "
+                    "Information Processing Systems (NeurIPS)*. " + _ABS + "2108.13264"),
+        "saravanan": (["Saravanan, V.", "Berman, G. J.", "Sober, S. J."], 2020,
+                      "Application of the hierarchical bootstrap to multi-level data in neuroscience. *Neurons, "
+                      "Behavior, Data Analysis, and Theory*, *3*(5). " + _ABS + "2007.07797"),
+        "lecun": (["LeCun, Y.", "Bottou, L.", "Bengio, Y.", "Haffner, P."], 1998,
+                  "Gradient-based learning applied to document recognition. *Proceedings of the IEEE*, *86*(11), "
+                  "2278\u20132324. " + _D + "10.1109/5.726791. MNIST database: https://yann.lecun.com/exdb/mnist/"),
+        "cifar": (["Krizhevsky, A."], 2009,
+                  "*Learning multiple layers of features from tiny images* [Technical report]. University of Toronto. "
+                  "CIFAR-10 dataset: https://www.cs.toronto.edu/~kriz/cifar.html"),
+        "pytorch": (["Paszke, A.", "Gross, S.", "Massa, F.", "Lerer, A.", "Bradbury, J.", "Chanan, G.", "Killeen, T.",
+                     "Lin, Z.", "Gimelshein, N.", "Antiga, L.", "Desmaison, A.", "K\u00f6pf, A.", "Yang, E.",
+                     "DeVito, Z.", "Raison, M.", "Tejani, A.", "Chilamkurthy, S.", "Steiner, B.", "Fang, L.", "Bai, J.",
+                     "Chintala, S."], 2019,
+                    "PyTorch: An imperative style, high-performance deep learning library. In *Advances in Neural "
+                    "Information Processing Systems 32 (NeurIPS 2019)*. Software version 2.14.0. " + _ABS + "1912.01703"),
+        "torchvision": (["TorchVision maintainers and contributors"], 2016,
+                        "*TorchVision: PyTorch\u2019s computer vision library* (Version 0.29.0) [Computer software]. "
+                        "GitHub. https://github.com/pytorch/vision"),
+        "roadcode": (["Rong, Y.", "Leemann, T.", "Borisov, V.", "Kasneci, G.", "Kasneci, E."], 2022,
+                     "*road_evaluation: Source code of the ROAD benchmark for feature attribution methods* (Revision "
+                     "e6b9987, MIT licence) [Computer software]. GitHub. https://github.com/tleemann/road_evaluation"),
+        "code": (["Shaikh, M. J. F."], 2026,
+                 "*Data and code for: " + TITLE + "* (Version 1.0.0) [Data set]. Zenodo. " + _D + "10.5281/zenodo.24551101"),
+    }
+    assert set(MLJ_REFERENCES) == set(REFERENCES) | {"xaitris"}, set(MLJ_REFERENCES) ^ set(REFERENCES)
+
+    def _fold(s):
+        """Sort key of a name: letters without diacritics, lower case (APA: letter by letter)."""
+        import unicodedata
+        s = s.replace("\u00f8", "o").replace("\u00d8", "O")
+        return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c)).lower()
+
+    def _surname(author):
+        return author.split(", ")[0] if ", " in author else author
+
+    def _apa_authors(authors):
+        if len(authors) == 1:
+            return authors[0] if authors[0].endswith(".") else authors[0] + "."  # a group author ends with a full stop
+        if len(authors) <= 20:
+            return ", ".join(authors[:-1]) + ", & " + authors[-1]
+        return ", ".join(authors[:19]) + ", \u2026 " + authors[-1]
+
+    def _title_key(rest):
+        title = rest.lstrip("*\u201c")
+        return _fold(re.sub(r"^(A|An|The) ", "", title))
+
+    # APA order: first author's surname, then initials, then the other authors' surnames, the year and the title
+    MLJ_ORDER = sorted(MLJ_REFERENCES, key=lambda k: (
+        _fold(_surname(MLJ_REFERENCES[k][0][0])), _fold(MLJ_REFERENCES[k][0][0]),
+        [_fold(_surname(a)) for a in MLJ_REFERENCES[k][0][1:]], MLJ_REFERENCES[k][1],
+        _title_key(MLJ_REFERENCES[k][2])))
+
+    def _label(authors):
+        names = [_surname(a) for a in authors]
+        return names[0] if len(names) == 1 else f"{names[0]} & {names[1]}" if len(names) == 2 else f"{names[0]} et al."
+
+    # in-text label and year; works with the same label and year get a, b, c in reference-list order
+    MLJ_CITE = {}
+    for _k in MLJ_ORDER:
+        _a, _y, _ = MLJ_REFERENCES[_k]
+        same = [k for k in MLJ_ORDER if _label(MLJ_REFERENCES[k][0]) == _label(_a) and MLJ_REFERENCES[k][1] == _y]
+        MLJ_CITE[_k] = (_label(_a), f"{_y}{'abcdefgh'[same.index(_k)] if len(same) > 1 else ''}")
+    REFERENCES = {k: f"{_apa_authors(a)} ({MLJ_CITE[k][1]}). {rest}" for k, (a, _, rest) in MLJ_REFERENCES.items()}
 CITED: list[str] = []
+CITE_OPEN, CITE_CLOSE = "\u2983", "\u2984"  # MLJ: cite() writes a placeholder that mlj_text() resolves in context
+
+
+def mlj_cite_text(match, before):
+    """MLJ (APA 7) in-text citation of the keys in a placeholder: 'Gevaert et al. (2024)' after the author name in
+    the text, 'Petsiuk et al., 2018' inside an open parenthesis, '(Petsiuk et al., 2018; ...)' otherwise. Several
+    works are ordered as in the reference list."""
+    keys = sorted(match.group(1).split(","), key=MLJ_ORDER.index)
+    if len(keys) == 1 and before.endswith(MLJ_CITE[keys[0]][0] + " "):
+        return f"({MLJ_CITE[keys[0]][1]})"
+    inner = "; ".join(f"{MLJ_CITE[k][0]}, {MLJ_CITE[k][1]}" for k in keys)
+    if before.count("(") > before.count(")"):  # inside a parenthesis: no second pair of brackets
+        return inner if before.endswith(("(", "from ")) else "; " + inner
+    return f"({inner})"
+
+
+def _merge_acronym(text):
+    """'Remove and Retrain (ROAR) (Hooker et al., 2019)' -> 'Remove and Retrain (ROAR; Hooker et al., 2019)'."""
+    return re.sub(r"\(([A-Z][A-Za-z0-9-]*)\) \((?=[^()]*\d{4}[a-z]?\))", r"(\1; ", text)
+
+
+def mlj_text(text):
+    """MLJ build: resolve the citation placeholders and use the journal's names for the supplementary material
+    (Online Resource 1) and the appendix numbering (Table A1, Fig. A1). The other builds never call this."""
+    out, last = "", 0
+    for m in re.finditer(CITE_OPEN + "([^" + CITE_CLOSE + "]+)" + CITE_CLOSE, text):
+        out += text[last:m.start()]
+        resolved = mlj_cite_text(m, out)
+        if resolved.startswith("; "):
+            out = out.rstrip(" ").rstrip(";")
+        out += resolved
+        last = m.end()
+    if last:
+        text = _merge_acronym(out + text[last:])
+    text = text.replace("Supplementary Table S", "Online Resource 1, Table S")
+    text = re.sub(r"\b[Tt]he Supplementary Material\b", "Online Resource 1", text)
+    text = text.replace("Supplementary Material", "Online Resource 1")
+    text = re.sub(r"\b(Table|Fig\.|Figure) A\.(\d)", r"\1 A\2", text)
+    return text
+
+
+def cite_year(key):
+    """MLJ: the year label of a work whose authors are named in the text just before ('Rong et al. (2022b, ...')."""
+    cite(key)
+    return MLJ_CITE[key][1]
 
 
 def cite(*keys):
     """'[n, m]' with references numbered in order of first citation."""
+    if MLJ:
+        for key in keys:
+            assert key in REFERENCES, key
+            if key not in CITED:
+                CITED.append(key)
+        return CITE_OPEN + ",".join(keys) + CITE_CLOSE
     numbers = []
     for key in keys:
         assert key in REFERENCES, key
@@ -1030,6 +1369,25 @@ def setup(doc=None, header_text=None):
         header.alignment = WD_ALIGN_PARAGRAPH.RIGHT
         header.runs[0].font.size = Pt(8)
         header.runs[0].font.color.rgb = RGBColor(0, 0, 0) if SUBMISSION else RGBColor(0xC0, 0, 0)
+    if MLJ:  # page numbers, centred in the footer (later sections are linked to this footer)
+        footer = section.footer.paragraphs[0]
+        footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        run = footer.add_run()
+        for tag, text in (("begin", None), (None, "PAGE"), ("separate", None), (None, "1"), ("end", None)):
+            if tag:
+                field = OxmlElement("w:fldChar")
+                field.set(qn("w:fldCharType"), tag)
+                run._r.append(field)
+            elif text == "PAGE":
+                instr = OxmlElement("w:instrText")
+                instr.set(qn("xml:space"), "preserve")
+                instr.text = " PAGE "
+                run._r.append(instr)
+            else:
+                t = OxmlElement("w:t")
+                t.text = text
+                run._r.append(t)
+        run.font.size = Pt(10)
 
 
 def add_runs(p, text, bold=False, italic=False, size=None):
@@ -1037,6 +1395,18 @@ def add_runs(p, text, bold=False, italic=False, size=None):
     import re
     if SUBMISSION:  # repository paths are not journal text; the file names stay (data availability)
         text = text.replace("results/dose_response/", "").replace("results/analysis/", "")
+    if MLJ:
+        text = mlj_text(text)
+        if FOOTMARK.search(text):  # table footnote letters: ^a^ is set as a superscript a
+            for k, part in enumerate(FOOTMARK.split(text)):
+                if k % 2:
+                    run = p.add_run(part)
+                    run.font.superscript = True
+                    if size:
+                        run.font.size = Pt(size)
+                elif part:
+                    add_runs(p, part, bold, italic, size)
+            return
     # Italic spans must not touch a word character or a slash, so underscores in
     # file names (results/dose_response/...) stay literal.
     for index, part in enumerate(re.split(r"(\*\*[^*]+\*\*|(?<![\w/])_[^_/]+_(?!\w))", text)):
@@ -1162,6 +1532,12 @@ def export_figure(path, label):
     png, pdf = FIG_SUB / f"Figure_{label}.png", FIG_SUB / f"Figure_{label}.pdf"
     image = Image.open(path)
     vector = path.with_suffix(".pdf").exists()
+    if MLJ:  # Machine Learning: the vector PDF of every figure (the bitmap is only embedded in the manuscript)
+        assert vector, path
+        shutil.copyfile(path.with_suffix(".pdf"), pdf)
+        FIGURE_FILES.append({"label": label, "png": None, "pdf": pdf, "vector": vector, "width_px": image.width,
+                             "height_px": image.height, "source": path.name})
+        return
     if vector:
         shutil.copyfile(path, png)
         shutil.copyfile(path.with_suffix(".pdf"), pdf)
@@ -1175,7 +1551,7 @@ def export_figure(path, label):
 def figure(path, caption, width=Inches(6.2)):
     appendix = SUBMISSION and APPENDIX["on"]
     COUNTERS["afig" if appendix else "fig"] += 1
-    label = f"A.{COUNTERS['afig']}" if appendix else str(COUNTERS["fig"])
+    label = f"{M('A.', 'A')}{COUNTERS['afig']}" if appendix else str(COUNTERS["fig"])
     if SUBMISSION:
         export_figure(path, label.replace(".", ""))
     p = doc.add_paragraph()
@@ -1232,6 +1608,8 @@ SYMBOL_NOTES = {
               "switch point.",
     "n.c.": "n.c.: the isotonic fit does not cross 0.5.",
 }
+TABLE_SYMBOLS = ("\u2020", "\u2021")  # MLJ: replaced by superscript letters a, b in the order of the table note
+FOOTMARK = re.compile(r"\^([a-z])\^")
 
 
 def keep_values_together(value):
@@ -1315,13 +1693,20 @@ def table(caption, header, body, widths=None, note=None, size=8, header_rows=Non
         used = [s for s in SYMBOL_NOTES if any(s in str(v) for values in body for v in values)]
         extra = " ".join(SYMBOL_NOTES[s] for s in used if SYMBOL_NOTES[s].split(":")[0] + ":" not in (note or ""))
         note = ((note or "") + (" " if note and extra else "") + extra) or None
+        if MLJ:  # Springer: table footnotes are marked with superscript lower-case letters
+            marks = sorted({s for s in TABLE_SYMBOLS if s in (note or "")}, key=lambda s: note.index(s))
+            assert all(s in marks for s in TABLE_SYMBOLS if any(s in str(v) for values in body for v in values)), \
+                "a table symbol without its note"
+            for letter, s in zip("abcdefgh", marks):
+                body = [[str(v).replace(s, f"^{letter}^") for v in values] for values in body]
+                note = note.replace(f"{s}: ", f"^{letter}^ ").replace(s, f"^{letter}^")
         if landscape:
             landscape_section(doc, True)
     c = doc.add_paragraph()
     c.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     c.paragraph_format.keep_with_next = True
     c.paragraph_format.line_spacing = 1.0
-    r = c.add_run(f"Table {'S' if key == 'stable' else 'A.' if key == 'atable' else ''}{COUNTERS[key]}. ")
+    r = c.add_run(f"Table {'S' if key == 'stable' else M('A.', 'A') if key == 'atable' else ''}{COUNTERS[key]}. ")
     r.bold = True
     r.font.size = Pt(9)
     add_runs(c, caption, size=9)
@@ -1338,7 +1723,16 @@ def table(caption, header, body, widths=None, note=None, size=8, header_rows=Non
             p.paragraph_format.space_after = Pt(0)
             p.paragraph_format.line_spacing = 1.0
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT if j < (left_cols if SUBMISSION else 1) else WD_ALIGN_PARAGRAPH.CENTER
-            run = p.add_run(str(value))
+            if MLJ:  # citations resolved; footnote letters as superscripts after the value
+                pieces = FOOTMARK.split(mlj_text(str(value)))
+                run = p.add_run(pieces[0])
+                for k, piece in enumerate(pieces[1:], 1):
+                    extra = p.add_run(piece)
+                    extra.font.size = Pt(size)
+                    extra.font.superscript = k % 2 == 1
+                    extra.bold = i < len(headers)
+            else:
+                run = p.add_run(str(value))
             run.font.size = Pt(size)
             if SUBMISSION:  # the paragraph mark at the table size too, so that empty cells do not heighten rows
                 mark = p._p.get_or_add_pPr().get_or_add_rPr() if hasattr(p._p.get_or_add_pPr(), "get_or_add_rPr") \
@@ -1383,7 +1777,8 @@ def table_positioning():
         ["Ground-truth benchmarks: inject a shortcut or build data so the evidence is known",
          "Decoy MNIST " + cite("ross") + "; Zhou et al. " + cite("zhou") + "; Lin et al. " + cite("lin")
          + "; BackX " + cite("backx") + "; Adebayo et al. " + cite("adebayo2022") + "; Sun et al. " + cite("sun")
-         + "; Bastings et al. " + S("(text)", "(text classification)") + " " + cite("bastings")
+         + ("; Bastings et al. " + cite("bastings") + " (text classification)" if MLJ else
+            "; Bastings et al. " + S("(text)", "(text classification)") + " " + cite("bastings"))
          + "; synthetic intervention-based ground truth for "
          "XAI methods " + cite("miro2026"),
          "The object of evaluation is the metric, not the attribution method"],
@@ -2333,7 +2728,82 @@ def author_block(corresponding=True):
              align=WD_ALIGN_PARAGRAPH.CENTER, size=10)
 
 
+AI_USE_STATEMENT = (
+    "During the preparation of this work the authors used the Kiro AI coding assistant, with Anthropic's "
+    "Claude models and other large language models available in Kiro, to help write and run the analysis "
+    "code, to help draft and edit the manuscript text, tables and supplementary material, and to help "
+    "search for and check literature. After using these tools, the authors reviewed and edited the "
+    "content as needed, checked the reported numbers against the result files and every reference against "
+    "its source, and take full responsibility for the content of the published article.")
+ACKNOWLEDGEMENT = "The authors thank Kaggle for the free GPU notebook sessions used to train and score the larger models."
+GITHUB = "https://github.com/JunaidFaizan/xai-dose-response"
+# Machine Learning title page: ORCID of every author (in the order of AUTHORS) and the corresponding author's e-mail
+ORCIDS = ["0000-0001-7445-1849", "0009-0002-6565-1835", "0000-0002-7209-7409"]
+CORRESPONDING_EMAIL = "junaid.faizan.codes@gmail.com"
+MLJ_DECLARATION_HEADINGS = ["Funding", "Competing interests", "Ethics approval", "Consent to participate",
+                            "Consent for publication", "Data availability", "Code availability",
+                            "Authors' contributions"]
+
+
+def mlj_title_page():
+    """Machine Learning title page: authors, affiliation, corresponding author with e-mail, the ORCID of every
+    author and the acknowledgements (Springer places them on the title page); the abstract starts on page 2."""
+    a = para("", align=WD_ALIGN_PARAGRAPH.CENTER, after=0)
+    for i, (name, marks) in enumerate(AUTHORS):
+        a.add_run(("" if i == 0 else ", ") + name).bold = True
+        a.add_run(marks).font.superscript = True
+    for letter, text in AFFILIATIONS:
+        b = para("", align=WD_ALIGN_PARAGRAPH.CENTER, size=10)
+        b.add_run(letter).font.superscript = True
+        b.add_run(" " + text).font.size = Pt(10)
+    para(f"* Corresponding author: Md Junaid Faizan Shaikh. E-mail: {CORRESPONDING_EMAIL}",
+         align=WD_ALIGN_PARAGRAPH.CENTER, size=10)
+    para("ORCID", bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, size=10, after=0)
+    for (name, _), orcid in zip(AUTHORS, ORCIDS):
+        para(f"{name}: https://orcid.org/{orcid}", align=WD_ALIGN_PARAGRAPH.CENTER, size=10, after=0)
+    heading("Acknowledgements")
+    para(ACKNOWLEDGEMENT)
+    from docx.enum.text import WD_BREAK
+    doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+
+
+def mlj_declarations():
+    """Machine Learning: 'Statements and Declarations' before the reference list (the AI use is described in the
+    Methods section and the acknowledgements are on the title page)."""
+    heading("Statements and Declarations")
+    heading("Funding", 2)
+    para("This research did not receive any specific grant from funding agencies in the public, commercial, or "
+         "not-for-profit sectors.")
+    heading("Competing interests", 2)
+    para("The authors have no relevant financial or non-financial interests to disclose.")
+    heading("Ethics approval", 2)
+    para("Not applicable. The study has no human or animal participants and uses only publicly available datasets.")
+    heading("Consent to participate", 2)
+    para("Not applicable.")
+    heading("Consent for publication", 2)
+    para("Not applicable.")
+    heading("Data availability", 2)
+    para("The research data and code are deposited in the Zenodo repository (DOI 10.5281/zenodo.24551101"
+         + cite("code") + "): the code, the per-model result files, the analysis tables and the trained "
+         "checkpoints. The data, results and checkpoints are released under CC BY 4.0. The pre-registered "
+         "predictions, amendments and completion notes are archived as versions of one Zenodo record (DOIs "
+         "10.5281/zenodo.24285532, 10.5281/zenodo.24333540, 10.5281/zenodo.24416017 and 10.5281/zenodo.24495658; "
+         "concept DOI 10.5281/zenodo.24285531). The project repository is also available on GitHub at "
+         + GITHUB + ". The raw images are not redistributed. They are available from their owners: MNIST "
+         + cite("lecun") + ", PneumoniaMNIST " + cite("medmnist") + " (MedMNIST), CIFAR-10 " + cite("cifar")
+         + " and Oxford-IIIT Pet " + cite("pets") + " (CC BY-SA 4.0). Every figure and table of the article and "
+         "of the Supplementary Material is generated from the per-model result files in the Zenodo release "
+         "(10.5281/zenodo.24551101) by the build script of the same release.")
+    heading("Code availability", 2)
+    para("The code is part of the same Zenodo release (10.5281/zenodo.24551101) and of the GitHub repository "
+         + GITHUB + ", under the MIT licence.")
+    heading("Authors' contributions", 2)
+    para(CREDIT_STATEMENT)
+
+
 def declarations():
+    if MLJ:
+        return mlj_declarations()
     if SUBMISSION:
         # order before the reference list (nothing of this is on the title page): CRediT, competing interest,
         # funding, data availability, the AI declaration, and the acknowledgements last, because the guide places
@@ -2553,16 +3023,118 @@ def submission_checks(main, supp, final=False):
           f"{n_supp} supplementary tables")
 
 
+def mlj_checks(main, supp, final=False):
+    """Checks of the Machine Learning (Springer) build against the journal's submission guidelines."""
+    texts = {"main text": doc_text(main), "Online Resource 1": doc_text(supp)}
+    main_text = texts["main text"]
+    for name, text in texts.items():
+        assert TITLE in text, f"{name}: the official title must appear exactly"
+        for pattern in FORBIDDEN:
+            hit = re.search(pattern, text, flags=re.IGNORECASE)
+            assert not hit, f"{name}: forbidden text {hit.group(0)!r} near {text[max(hit.start() - 60, 0):hit.end() + 60]!r}"
+        assert CITE_OPEN not in text and CITE_CLOSE not in text, f"{name}: unresolved citation"
+        assert not any(s in text for s in TABLE_SYMBOLS), f"{name}: table footnote symbol instead of a letter"
+        hit = re.search(r"\.csv\b|\.png\b|\.md\b|results/|per_model|pre_a2_models|original_models|paper/|docs/", text)
+        assert not hit, f"{name}: internal file name near {text[max(hit.start() - 60, 0):hit.end() + 40]!r}"
+        body = text.split("\nReferences\n")[0]
+        hit = re.search(US_SPELLINGS, body)
+        assert not hit, f"{name}: American spelling {hit.group(0)!r} near {body[max(hit.start() - 50, 0):hit.end() + 50]!r}"
+    assert "Supplementary" not in main_text, "MLJ calls the supplementary material Online Resource 1"
+    # numbering and cross-references
+    n_tables, n_figs, n_supp = COUNTERS["table"], COUNTERS["fig"], COUNTERS["stable"]
+    assert n_supp == len(SUPP_ORDER) + 2, n_supp
+    assert [int(n) for n in re.findall(r"(?m)^Table (\d+)\. ", main_text)] == list(range(1, n_tables + 1))
+    for n in {int(x) for x in re.findall(r"\bTable (\d+)\b", main_text)}:
+        assert 1 <= n <= n_tables, f"Table {n} is cited but the main text has {n_tables} tables"
+    for n in {int(x) for x in re.findall(r"\bFig\. (\d+)\b", main_text)}:
+        assert 1 <= n <= n_figs, f"Fig. {n} is cited but the main text has {n_figs} figures"
+    assert re.search(r"(?m)^Table A1\. ", main_text) and re.search(r"(?m)^Fig\. A1\. ", main_text)
+    assert not re.search(r"\b(Table|Fig\.) A\.\d", main_text), "MLJ numbers the appendix A1, A2"
+    for m in re.finditer(r"Table S(\d+)", main_text):
+        assert main_text[max(m.start() - 19, 0):m.start()].endswith("Online Resource 1, ") or \
+            re.search(r"Online Resource 1, Tables? S\d+(?:,? (?:and )?S\d+)*$", main_text[max(m.start() - 60, 0):m.end()]), \
+            f"Table S{m.group(1)} is not cited as Online Resource 1: {main_text[max(m.start() - 60, 0):m.end()]!r}"
+        assert 1 <= int(m.group(1)) <= n_supp
+    for n in range(1, n_supp + 1):
+        assert f"Online Resource 1, Table S{n}" in main_text, f"Table S{n} is never cited in the main text"
+    # figures: Figure_N.pdf (vector) for every figure, first cited in numerical order
+    assert len(FIGURE_FILES) == n_figs + COUNTERS["afig"], (len(FIGURE_FILES), n_figs)
+    for f in FIGURE_FILES:
+        assert f["pdf"].exists() and f["pdf"].parent == MLJ_DIR and f["vector"], f
+    starts = [re.search(rf"Fig\. {n}\b", main_text).start() for n in range(1, n_figs + 1)]
+    assert starts == sorted(starts), f"figures are not first cited in numerical order {starts}"
+    # front matter: title page with the three authors, ORCIDs, corresponding e-mail and acknowledgements; abstract
+    # 150-250 words; 4-6 keywords; no highlights
+    head = main_text[:main_text.index("\nAbstract ")]
+    for (name, _), orcid in zip(AUTHORS, ORCIDS):
+        assert name in head and orcid in head, name
+    assert CORRESPONDING_EMAIL in head and "Corresponding author" in head and "\nAcknowledgements\n" in head
+    assert ACKNOWLEDGEMENT in head and main_text.count(ACKNOWLEDGEMENT) == 1
+    abstract = main_text.split("\nAbstract ", 1)[1].split("\n", 1)[0]
+    assert 150 <= len(abstract.split()) <= 250, len(abstract.split())
+    assert 4 <= len(KEYWORDS) <= 6 and "Keywords " + " \u00b7 ".join(KEYWORDS) in main_text
+    assert "Highlights" not in main_text and "Declaration of generative AI" not in main_text
+    assert "CRediT authorship contribution statement" not in main_text
+    # Use of AI tools in the Methods section; Statements and Declarations before the reference list
+    method = main_text[main_text.index("\n3. Method\n"):main_text.index("\n4. Experimental setup\n")]
+    assert "\n3.10. Use of AI tools\n" + AI_USE_STATEMENT in method
+    positions = [main_text.index("\nStatements and Declarations\n")] + [
+        main_text.index("\n" + h + "\n", main_text.index("\nStatements and Declarations\n"))
+        for h in MLJ_DECLARATION_HEADINGS]
+    assert positions == sorted(positions) and positions[-1] < main_text.rindex("\nReferences\n"), positions
+    # headings: at most three levels
+    levels = {p.style.name for p in main.paragraphs if p.style.name.startswith("Heading")}
+    assert levels <= {"Heading 1", "Heading 2", "Heading 3"}, levels
+    found = {m for t in texts.values() for m in re.findall(MARKER, t)}
+    assert not (found - DECLARED_MARKERS), f"undeclared markers: {sorted(found - DECLARED_MARKERS)}"
+    print(f"MLJ checks passed: {n_tables} tables, {n_figs} figures (+ A1), {n_supp} tables in Online Resource 1, "
+          f"{len(CITED)} references, abstract {len(abstract.split())} words")
+
+
+def export_esm_pdf():
+    """MLJ: Online Resource 1 as paper/mlj/ESM_1.pdf, exported with Microsoft Word (read-only, never saved)."""
+    try:
+        from render_check import export
+        stats = export([SUPP_OUTPUT], MLJ_DIR)
+        print(f"wrote {MLJ_DIR / 'ESM_1.pdf'} with Word ({stats[SUPP_OUTPUT][0]} pages)")
+    except Exception as error:  # Word is needed for the PDF; the docx is written either way
+        print(f"ESM_1.pdf not exported ({error}); export {SUPP_OUTPUT} to PDF with Word")
+
+
+def build_mlj_documents():
+    """MLJ: the cover letter and the contribution information sheet (.docx from their .md sources)."""
+    from build_mlj_docs import main as write_documents
+    write_documents()
+
+
+def mlj_final_markers():
+    """--mlj --final: fail while any [[...]] marker remains in the MLJ manuscript, Online Resource 1 or in
+    docs/submission/mlj (Markdown sources and Word files)."""
+    remaining = set()
+    for path in [OUTPUT, SUPP_OUTPUT] + sorted(MLJ_DOCS.glob("*.docx")):
+        remaining |= {f"{path.name}: {m}" for m in re.findall(MARKER, doc_text(Document(path)))}
+    for path in sorted(MLJ_DOCS.glob("*.md")):  # the checklist names the open markers without their brackets
+        remaining |= {f"{path.name}: {m}" for m in re.findall(MARKER, path.read_text(encoding="utf8"))}
+    if remaining:
+        raise SystemExit("--mlj --final: unfinished markers remain:\n  " + "\n  ".join(sorted(remaining)))
+    print("--mlj --final: no markers remain")
+
+
 def build():
     setup()
     if SUBMISSION:
-        setup(SUPP, header_text="Supplementary Material")
+        setup(SUPP, header_text=M("Supplementary Material", "Online Resource 1"))
         with use_doc(SUPP):
             t = doc.add_paragraph()
             t.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            run = t.add_run("Supplementary material for: " + TITLE)
+            run = t.add_run(M("Supplementary material for: ", "Online Resource 1 for: ") + TITLE)
             run.bold, run.font.size = True, Pt(14)
+            if MLJ:  # Springer: the file names the journal and the corresponding author's e-mail
+                para("_Machine Learning_", align=WD_ALIGN_PARAGRAPH.CENTER, after=0)
             author_block(corresponding=False)
+            if MLJ:
+                para(f"Corresponding author: Md Junaid Faizan Shaikh. E-mail: {CORRESPONDING_EMAIL}",
+                     align=WD_ALIGN_PARAGRAPH.CENTER, size=10)
             para("This document holds material that supports the main text: the full table of the pre-registered "
                  "Pet predictions P1\u2013P4 (Table S1; abridged in the main text), the responsiveness of the metrics "
                  "against the size-matched object map (Table S2), the paired metric-versus-metric differences "
@@ -2841,7 +3413,9 @@ def build():
     t.paragraph_format.space_before = Pt(12)
     run = t.add_run(TITLE)
     run.bold, run.font.size = True, Pt(16)
-    if SUBMISSION:
+    if MLJ:
+        mlj_title_page()
+    elif SUBMISSION:
         # Elsevier title page: given and family name, affiliation with its full postal address and country (letter
         # in superscript), corresponding author with e-mail
         author_block()
@@ -2912,7 +3486,7 @@ def build():
         para("**Highlights** (at most 85 characters each, following the usual Elsevier rule; confirm in the "
              "Neurocomputing Guide for Authors)", after=0)
         bullets(highlights)
-    else:
+    elif not MLJ:  # Machine Learning asks for no highlights
         HIGHLIGHTS_OUTPUT.write_text("\n".join(highlights) + "\n", encoding="utf8")
     para("**Keywords** " + " \u00b7 ".join(S(KEYWORDS_DRAFT, KEYWORDS)))
 
@@ -2965,6 +3539,19 @@ def build():
         f"second one (A2) added {N_A2_SD2} natural-image models in the remaining reliance gaps and {N_SD1} "
         "ImageNet-pretrained Pet models with predictions P5\u2013P9. Every model set is reported.",
     ])
+    if MLJ:  # Machine Learning: the introduction states the claim, the evidence and the closest work
+        para("This matters for machine learning because these metrics are used to choose between attribution "
+             "methods and to conclude what a trained model has learned: a metric that reports a shortcut the model "
+             "barely uses supports wrong conclusions about the model. The closest studies evaluate attribution "
+             "methods rather than the metrics' response to reliance. Gevaert et al. " + cite("gevaert") + " compare "
+             "feature attribution methods and metrics in the image domain and report that the metrics measure "
+             "different properties and that results on one dataset need not hold on another. Clark et al. "
+             + cite("xaitris") + " build non-linear image benchmarks whose important features are known by design "
+             "and find that popular attribution methods assign false-positive importance to features with no "
+             "statistical relationship to the prediction target. Our study is complementary: it holds the "
+             "explanations fixed (oracle maps) and varies the model's measured reliance, so that false positives of "
+             "the evaluation metrics themselves become visible. The evidence is the dose-response analysis of "
+             "Section 5, with the pre-registered tests in Sections 5.3, 5.10, 5.11 and 5.12.")
     para("Section 2 positions the work, Sections 3 and 4 describe the protocol and setup, Section 5 reports the "
          "results (natural images first), and Sections 6\u20138 discuss them, state the limitations and conclude. "
          + S("Appendix A holds a supporting study of the model-randomisation sanity check, Appendix B the legacy "
@@ -2983,7 +3570,10 @@ def build():
            "The literature search behind this section covered 2019 to October 2026; ")
          + f"every cited page was re-opened on "
          f"{SEARCH_RECHECK}, when a further search found no study of graded reliance as ground truth for "
-         f"faithfulness metrics. Table {COUNTERS['table'] + 1} summarises the positioning.")
+         f"faithfulness metrics"
+         + ("; the one reference added later, Clark et al. " + cite("xaitris") + ", was checked on 2026-12-05"
+            if MLJ else "")
+         + f". Table {COUNTERS['table'] + 1} summarises the positioning.")
     heading("2.1. Controlled reliance and ground-truth benchmarks", 2)
     para("Decoy MNIST " + cite("ross") + " adds a class-coded patch so that the model's reason is known. Zhou et "
          "al. " + cite("zhou") + " induce ground-truth features, Lin et al. " + cite("lin") + " and BackX "
@@ -2999,7 +3589,9 @@ def build():
          "evaluate attribution methods or detect shortcuts. We evaluate the metrics, against reliance that is "
          "varied in steps and measured. BAM reports that some attribution methods give false-positive "
          "explanations " + cite("bam") + ", and Adebayo et al. " + cite("adebayo2022") + " that attributions can "
-         "indicate a spurious signal the model does not rely on. These are false positives at the level of the "
+         "indicate a spurious signal the model does not rely on." + (
+             " XAI-TRIS " + cite("xaitris") + " quantifies such false-positive attribution on non-linear image "
+             "benchmarks whose important features are known by design." if MLJ else "") + " These are false positives at the level of the "
          "method. We show the counterpart at the level of the evaluation metric: scored with oracle maps, so that "
          "no attribution method is involved, the metrics over-detect a shortcut the model barely uses.")
     heading("2.2. Meta-evaluation of faithfulness metrics", 2)
@@ -3221,7 +3813,7 @@ def build():
              "and 1/12 for the diagonal neighbours), solved jointly for all removed pixels of an image, step and "
              "channel, and Gaussian noise with standard deviation 0.01 is added to the imputed pixels; the "
              "operator is ported from the reference implementation of Rong et al. "
-             "(" + cite("roadcode") + ", MIT licence, whose copyright "
+             + (f"({cite_year('roadcode')}, " if MLJ else "(" + cite("roadcode") + ", ") + "MIT licence, whose copyright "
              "notice is kept in the code). The score is the area under the probability-of-label curve over the "
              "removed shares, divided by 0.9 so that a constant curve scores its constant,", after=0)
         equation([("AUC", ""), ("ROAD", "sub"), (" = (1/0.9) ", ""), ("\u2211", ""), ("j", "isub"), ("=1", "sub"),
@@ -3255,6 +3847,9 @@ def build():
              + "; the stopping rule (+0.25 pilot below 20%) was not triggered. The completion note recording this "
              "was archived on Zenodo before any confirmatory SD4 model was trained (Section 4). The pilots are "
              "excluded from every analysis.")
+    if MLJ:  # Machine Learning documents the use of large language models in the Methods section
+        heading("3.10. Use of AI tools", 2)
+        para(AI_USE_STATEMENT)
 
     # ---- 4 Setup
     heading("4. Experimental setup")
@@ -3983,16 +4578,37 @@ def build():
         para("[Note for the guide: each entry was checked against the paper's own page (arXiv, proceedings, journal "
              "or PubMed Central) on " + SEARCH_RECHECK + "; entries without authors are cited by title. Page numbers "
              "and final venues must be checked before submission.]", italic=True, size=9, spacing=1.0)
-    for i, key in enumerate(CITED, 1):
+    for i, key in enumerate(MLJ_ORDER if MLJ else CITED, 1):
         p = doc.add_paragraph()
         p.paragraph_format.left_indent = Cm(0.8)
         p.paragraph_format.first_line_indent = Cm(-0.8)
         p.paragraph_format.space_after = Pt(2)
         p.paragraph_format.line_spacing = 1.0
+        if MLJ:  # APA 7: no numbers, journal and book titles (and volumes) in italics
+            for k, part in enumerate(REFERENCES[key].split("*")):
+                if part:
+                    run = p.add_run(part)
+                    run.italic = k % 2 == 1
+                    run.font.size = Pt(9.5)
+            continue
         run = p.add_run(f"[{i}] {REFERENCES[key]}")
         run.font.size = Pt(9.5)
     unused = [k for k in REFERENCES if k not in CITED]
     assert not unused, f"references listed but never cited: {unused}"
+    if MLJ:
+        mlj_checks(doc, SUPP, final=FINAL)
+        typeset(doc)
+        typeset(SUPP)
+        SUPP.save(SUPP_OUTPUT)
+        doc.save(OUTPUT)
+        print(f"wrote {OUTPUT} ({COUNTERS['fig']} figures, {COUNTERS['table']} tables, {len(CITED)} references, "
+              f"{N_MODELS} models, abstract {abstract_words} words), {SUPP_OUTPUT} and "
+              f"{len(FIGURE_FILES)} figure files")
+        export_esm_pdf()
+        build_mlj_documents()
+        if FINAL:
+            mlj_final_markers()
+        return
     if SUBMISSION:
         submission_checks(doc, SUPP, final=FINAL)
         typeset(doc)
