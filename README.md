@@ -14,7 +14,7 @@ In our literature searches (audit covering 2019 to October 2026, re-checked on 2
 
 **Thesis.** The metrics respond to reliance but are not calibrated to it, and their verdicts depend on the size and form of the explanations being compared.
 
-**Paper draft:** `paper/paper_draft.docx`, built from the result files by `paper/build_paper.py`. Provisional target journal: Neurocomputing (Elsevier, Q1). The free subscription (no-fee) route is **not verified** and must be checked in a normal browser before submission.
+**Paper draft:** `paper/paper_draft.docx`, built from the result files by `paper/build_paper.py`. The paper is being prepared for submission to a peer-reviewed journal.
 
 ## Main findings: dose-response study
 

@@ -6,7 +6,7 @@
 
 ---
 
-[[AUTHOR: date of submission]]
+8 December 2026
 
 The Editor-in-Chief
 *Machine Learning* (Springer)
@@ -21,7 +21,7 @@ Two recent papers in *Machine Learning* are the closest work: Gevaert et al. (20
 
 The predictions were pre-registered, and the amendments and their completion notes are time-stamped on Zenodo as versions 1 to 4 of one record (https://doi.org/10.5281/zenodo.24285532, https://doi.org/10.5281/zenodo.24333540, https://doi.org/10.5281/zenodo.24416017 and https://doi.org/10.5281/zenodo.24495658; concept DOI https://doi.org/10.5281/zenodo.24285531). Ten of the thirteen pre-registered predictions held, and the manuscript reports the three that did not. The code, per-model results and trained checkpoints are archived at https://doi.org/10.5281/zenodo.24551101.
 
-The manuscript is original, has not been published before and is not under consideration for publication elsewhere. All authors have approved the manuscript and agree with its submission. The authors have no relevant financial or non-financial interests to disclose. This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+This manuscript was submitted to *Neurocomputing* in December 2026 and was declined by the editor before peer review, because it did not fit that journal's readership. The manuscript is original, has not been published before and is not under consideration for publication elsewhere. All authors have approved the manuscript and agree with its submission. The authors have no relevant financial or non-financial interests to disclose. This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 
 Sincerely,
 

@@ -1035,7 +1035,7 @@ def _merge_acronym(text):
 
 def mlj_text(text):
     """MLJ build: resolve the citation placeholders and use the journal's names for the supplementary material
-    (Online Resource 1) and the appendix numbering (Table A1, Fig. A1). The other builds never call this."""
+    (Online Resource 1) and the appendix table numbering (Table A1). The other builds never call this."""
     out, last = "", 0
     for m in re.finditer(CITE_OPEN + "([^" + CITE_CLOSE + "]+)" + CITE_CLOSE, text):
         out += text[last:m.start()]
@@ -1552,6 +1552,8 @@ def figure(path, caption, width=Inches(6.2)):
     appendix = SUBMISSION and APPENDIX["on"]
     COUNTERS["afig" if appendix else "fig"] += 1
     label = f"{M('A.', 'A')}{COUNTERS['afig']}" if appendix else str(COUNTERS["fig"])
+    # Machine Learning continues the main numbering, so its appendix figure is Fig. 8 (its file keeps the label A1)
+    number = str(COUNTERS["fig"] + COUNTERS["afig"]) if MLJ and appendix else label
     if SUBMISSION:
         export_figure(path, label.replace(".", ""))
     p = doc.add_paragraph()
@@ -1562,12 +1564,14 @@ def figure(path, caption, width=Inches(6.2)):
     c = doc.add_paragraph()
     c.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     c.paragraph_format.line_spacing = 1.0
-    r = c.add_run(f"Fig. {label}. ")
+    r = c.add_run(f"Fig. {number}" + M(". ", " "))  # Machine Learning: no punctuation after the number
     r.bold = True
     r.font.size = Pt(9)
     if SUBMISSION:
         assert not re.search(r"\.(csv|png)\b|results/|Data: ", caption), caption
         caption = caption if caption.endswith(".") else caption + "."
+        if MLJ:  # Machine Learning: no punctuation at the end of the caption either
+            caption = caption[:-1]
     add_runs(c, caption, size=9)
     return label if appendix else COUNTERS["fig"]
 
@@ -2126,8 +2130,8 @@ def table_methods():
         size=6.5,
         note=S("Source: results/dose_response/method_responsiveness_corrected.csv. ", "Each cell: \u03c1 (first "
                "line), its CI (second line) and the share at the lowest \u2192 highest dose (third line). ")
-             + "\u2020: not significant after "
-             "BH over the methods family. The shortcut covers 144 of 16,384 pixels on Pet, 9 of 1,024 on "
+             + M("\u2020: not significant after BH over the methods family. ", "")  # Machine Learning: no cell uses it
+             + "The shortcut covers 144 of 16,384 pixels on Pet, 9 of 1,024 on "
              "CIFAR-10, 9 of 784 on the 28\u00d728 patch settings and about 10% of the pixels for the texture.")
 
 
@@ -3046,9 +3050,10 @@ def mlj_checks(main, supp, final=False):
     assert [int(n) for n in re.findall(r"(?m)^Table (\d+)\. ", main_text)] == list(range(1, n_tables + 1))
     for n in {int(x) for x in re.findall(r"\bTable (\d+)\b", main_text)}:
         assert 1 <= n <= n_tables, f"Table {n} is cited but the main text has {n_tables} tables"
+    n_all_figs = n_figs + COUNTERS["afig"]  # the appendix figure continues the numbering: Fig. 8
     for n in {int(x) for x in re.findall(r"\bFig\. (\d+)\b", main_text)}:
-        assert 1 <= n <= n_figs, f"Fig. {n} is cited but the main text has {n_figs} figures"
-    assert re.search(r"(?m)^Table A1\. ", main_text) and re.search(r"(?m)^Fig\. A1\. ", main_text)
+        assert 1 <= n <= n_all_figs, f"Fig. {n} is cited but the main text has {n_all_figs} figures"
+    assert re.search(r"(?m)^Table A1\. ", main_text) and re.search(rf"(?m)^Fig\. {n_all_figs} ", main_text)
     assert not re.search(r"\b(Table|Fig\.) A\.\d", main_text), "MLJ numbers the appendix A1, A2"
     for m in re.finditer(r"Table S(\d+)", main_text):
         assert main_text[max(m.start() - 19, 0):m.start()].endswith("Online Resource 1, ") or \
@@ -3442,7 +3447,7 @@ def build():
         "PneumoniaMNIST, and scored " + S("fixed ", "") + "oracle explanations with four metrics. The metrics respond to "
         "reliance: " + S("preference for the shortcut map", "shortcut-map preference")
         + " over the object map rises with chance-corrected reliance "
-        f"in {n_full_sig} of {n_full} cells (\u03c1 = {span(full_sig.rho_rc)}). They are not calibrated to it. Among models with chance-corrected reliance "
+        f"in {n_full_sig} of {n_full} cells (" + M("\u03c1", "Spearman \u03c1") + f" = {span(full_sig.rho_rc)}). They are not calibrated to it. Among models with chance-corrected reliance "
         + S("at most", "\u2264") + " 50%, "
         f"black and blur deletion prefer the shortcut map for {pct_span(pet_bb_fpr)} of Pet models "
         f"({pct_span(pet_bb_margin)} with a " + S("per-model ", "") + "margin) and, against a centred "
@@ -4324,6 +4329,8 @@ def build():
     heading(S("5.10. Pre-registered amendment A2: pretrained Pet (SD1) and the filled reliance gaps (SD2)",
               "5.10. Pretrained network and filled reliance gaps (amendment A2)"), 2)
     t_a2 = COUNTERS["table"] + 1
+    # Machine Learning cites Table 12 (P9) before Table 13 (secondary outcomes); the Neurocomputing build keeps 13, 12
+    t_p9, t_sd1 = t_a2 + M(2, 1), t_a2 + M(1, 2)
     sd1_bb = [sd1_over[m] for m in BB]
     sd1_ii = [sd1_over[m] for m in II]
     sd1_conf = {m: ccrow(*SD1_KEY, m) for m in METRICS}
@@ -4377,7 +4384,7 @@ def build():
          + f". In each of the {len(p9_tested)} cells with an identified metric switch against the full object "
          "map, the paired bootstrap interval of the difference (behavioural \u2212 metric switch) lies above 0 "
          f"(differences {span([r.difference for r in p9_tested], f1)} points, lower interval ends "
-         f"{span([r.diff_ci_low for r in p9_tested], f1)}; Table {t_a2 + 2}). The other {len(p9_untested)} "
+         f"{span([r.diff_ci_low for r in p9_tested], f1)}; Table {t_p9}). The other {len(p9_untested)} "
          "cells have no metric switch because the metric already prefers the shortcut map at the lowest "
          "reliance, which P9 does not test.")
     para(f"**Secondary outcomes (no verdict).** The SD1 behavioural switch is not identified: the isotonic "
@@ -4392,7 +4399,7 @@ def build():
          f"(\u03c1({RC}, acc) = {f2(sd1_conf[METRICS[0]].rho_rc_competence)}), and the partial \u03c1 of "
          f"preference with {RC} given competence is "
          + ", ".join(f"{f2(sd1_conf[m].partial_rc_given_acc)} ({m})" for m in METRICS)
-         + f". Compared exploratorily with the Pet ResNet-18 from scratch (Table {t_a2 + 1}), the pretrained "
+         + f". Compared exploratorily with the Pet ResNet-18 from scratch (Table {t_sd1}), the pretrained "
          f"network gives a similar responsiveness (\u03c1 = {span([r.rho_rc for r in sd1_full.values()])} against "
          f"{span([r.rho_rc for r in sd1_pet.values()])}) and lower over-detection by blur deletion, inpainting "
          "and insertion. Method-level comparisons between the two networks are confounded by the 4\u00d74 "
@@ -4401,8 +4408,12 @@ def build():
     assert all(sd1_over[m].fpr_rc_10_50 == 1 for m in METRICS), "text: every metric over-detects at 10-50"
     assert [m for m in METRICS if sd1_over[m].rho_excess_rc > 0 and sd1_bh4[m] < 0.05] == ["Deletion (inpaint)"]
     table_a2_outcomes(p_verdicts, sd1_over, sd1_full, sd1_matched, sd1_edge, sd1_bh4, p8a_n, p8b_n, p9_rows, bsw)
-    table_sd1(sd1_bh4)
-    table_p9(p9_rows, bsw)
+    if MLJ:  # the tables follow the order of their first citation: Table 12 is the P9 table
+        table_p9(p9_rows, bsw)
+        table_sd1(sd1_bh4)
+    else:
+        table_sd1(sd1_bh4)
+        table_p9(p9_rows, bsw)
 
     if SUBMISSION:
         heading("5.11. Exact ROAD (amendment A3, predictions P10 and P11)", 2)
@@ -4535,7 +4546,7 @@ def build():
     # ---- Appendix A
     heading("Appendix A. Supporting study: the sanity check against ground truth")
     t_k = S(COUNTERS["table"] + 1, "A.1")  # the submission numbers the appendix Table A.1 and Fig. A.1
-    f_gt = S(COUNTERS["fig"] + 1, "A.1")
+    f_gt = S(COUNTERS["fig"] + 1, M("A.1", COUNTERS["fig"] + 1))
     APPENDIX["on"] = SUBMISSION
     para("A separate fixed-shortcut study trained three seeds on each of five datasets, including two decoy "
          "datasets with a class-coded patch " + cite("ross") + ". The models follow the patch "

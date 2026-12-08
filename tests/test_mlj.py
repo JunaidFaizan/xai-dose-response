@@ -78,7 +78,7 @@ def numbers(text):
     text = re.sub(r"\[\d+(?:[,\u2013-] ?\d+)*\]", "", text)  # numbered citations
     text = re.sub(r"(et al\.|" + NAME + r"|contributors),? \(?" + YEAR + r"(?=[;),])", r"\1", text)  # author-year
     text = re.sub(r"Online Resource \d+|Supplementary Table S\d+|Tables? S\d+(?: and S\d+)?|"
-                  r"(?:Table|Fig\.) A\.?\d+", "", text)
+                  r"(?:Table|Fig\.) A\.?\d+|Fig\. 8\b", "", text)  # Fig. 8: the appendix figure of the MLJ build
     text = re.sub(r"Sections? \d+(?:\.\d+)*(?:(?:, | and |\u2013)\d+(?:\.\d+)*)*", "", text)
     text = re.sub(r"(?m)^\d+(?:\.\d+)*\. ", "", text)  # heading numbers
     return Counter(re.findall(r"\d+(?:[.,]\d+)*", text))
@@ -225,7 +225,7 @@ class MLJBuild(unittest.TestCase):
         xml = d.element.xml
         self.assertIn("<w:vertAlign w:val=\"superscript\"/>", xml)
         self.assertRegex(self.main, r"(?m)^Table A1\. ")
-        self.assertRegex(self.main, r"(?m)^Fig\. A1\. ")
+        self.assertRegex(self.main, r"(?m)^Fig\. 8 ")
         self.assertNotRegex(self.main, r"\b(Table|Fig\.) A\.\d")
 
     def test_no_internal_codes_or_paths(self):
@@ -270,28 +270,31 @@ class MLJBuild(unittest.TestCase):
             self.assertIn(n, self.main, n)
         for doi in ("10.1007/s10994-024-06550-x", "10.1007/s10994-024-06574-3"):
             self.assertIn(doi, self.main)
-        self.assertIn("[[AUTHOR: keep or delete the sentence about the earlier Neurocomputing desk rejection]]", sheet)
+        self.assertNotIn("[[AUTHOR", sheet)
+        self.assertNotIn("An earlier version was submitted to Neurocomputing", sheet)
+        self.assertIn("No. No part of the paper has been published before", sheet)
         letter = text_of(DOCS / "MLJ_cover_letter.docx")
-        self.assertIn("[[AUTHOR: date of submission]]", letter)
+        self.assertNotIn("[[AUTHOR", letter)
+        self.assertIn("8 December 2026", letter)
+        self.assertIn("submitted to Neurocomputing in December 2026", letter)
         self.assertIn("Dear Editor-in-Chief,", letter)
         self.assertIn(TITLE, letter)
         for doi in ("10.1007/s10994-024-06550-x", "10.1007/s10994-024-06574-3", "10.5281/zenodo.24285532",
                     "10.5281/zenodo.24333540", "10.5281/zenodo.24416017", "10.5281/zenodo.24495658",
                     "10.5281/zenodo.24285531", "10.5281/zenodo.24551101"):
             self.assertIn(doi, letter)
-        self.assertNotRegex(letter, r"\.md\b|\.py\b|docs/|paper/|\bD\d{2}\b|\bT\d\.\d\b|Neurocomputing")
+        self.assertNotRegex(letter, r"\.md\b|\.py\b|docs/|paper/|\bD\d{2}\b|\bT\d\.\d\b")
         for n in set(re.findall(r"\d+(?:[.,]\d+)*%", letter)):
             self.assertIn(n, self.main, n)
         for path in (DOCS / "MLJ_cover_letter.md", DOCS / "MLJ_contribution_information_sheet.md",
                      DOCS / "MLJ_UPLOAD_CHECKLIST.md"):
             self.assertIn(TITLE, path.read_text(encoding="utf8"), path.name)
 
-    def test_final_fails_while_markers_remain(self):
+    def test_final_passes_when_no_markers_remain(self):
         run = subprocess.run([sys.executable, str(PAPER / "build_paper.py"), "--mlj", "--final"], cwd=ROOT,
                              capture_output=True, text=True)
-        self.assertNotEqual(run.returncode, 0)
-        self.assertIn("unfinished markers remain", run.stdout + run.stderr)
-        self.assertIn("MLJ_cover_letter.md: [[AUTHOR: date of submission]]", run.stdout + run.stderr)
+        self.assertEqual(run.returncode, 0, run.stderr + run.stdout)
+        self.assertIn("--mlj --final: no markers remain", run.stdout)
 
 
 if __name__ == "__main__":
